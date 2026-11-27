@@ -165,15 +165,30 @@
 
     #canvas-container {
       position: relative;
-      width: 100%;
-      max-width: 1120px;
-      aspect-ratio: 16 / 9;
-      max-height: 86dvh;
-      margin: auto;
-      border-radius: 1rem;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      aspect-ratio: auto;
+      max-height: 100dvh;
+      margin: 0;
+      border-radius: 0;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 0 3px rgba(255, 255, 255, 0.12);
+      box-shadow: none;
       background: #0b132b;
+    }
+
+    #top-bar {
+      display: none !important;
+    }
+
+    #touch-controls-bar {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(100vw - 16px), 1100px);
+      background: rgba(2, 6, 23, 0.48);
+      z-index: 60;
     }
 
     canvas {
@@ -204,9 +219,11 @@
 
     body.fs-mode #canvas-container {
       max-width: none;
-      width: min(100vw, calc(100dvh * 16 / 9));
+      width: 100vw;
+      height: 100dvh;
       max-height: 100dvh;
-      margin: 0 auto;
+      aspect-ratio: auto;
+      margin: 0;
       border-radius: 0;
       box-shadow: none;
     }
@@ -261,14 +278,28 @@
     [data-proxy-btn="btn-open-map"] {
       display: none !important;
     }
+
+    /* Spinner discreto para el ranking */
+    .rank-spinner {
+      width: 26px;
+      height: 26px;
+      border: 3px solid rgba(250, 204, 21, 0.25);
+      border-top-color: #facc15;
+      border-radius: 50%;
+      animation: rankSpin 0.7s linear infinite;
+    }
+
+    @keyframes rankSpin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 
-<body class="p-1.5 sm:p-2.5 select-none">
+<body class="p-0 select-none">
 
   <!-- BARRA SUPERIOR DE CONTROLES RÁPIDOS -->
   <header id="top-bar"
-    class="w-full max-w-[1120px] flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-slate-900/90 border border-slate-700/80 rounded-xl backdrop-blur-md z-20 shrink-0">
+    class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-transparent border-0 rounded-xl shrink-0">
     <div class="flex items-center gap-2.5">
       <div
         class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 via-amber-500 to-blue-600 flex items-center justify-center shadow-md">
@@ -333,8 +364,8 @@
   <main id="canvas-container" class="my-auto">
     <canvas id="gameCanvas" width="1280" height="720"></canvas>
 
-    <!-- MENÚ DESPLEGABLE DE 3 PUNTITOS (SOLO EN PANTALLA COMPLETA) -->
-    <div id="fs-dots-wrapper" class="hidden absolute top-2.5 right-2.5 z-[70] flex flex-row-reverse items-center gap-2">
+    <!-- MENÚ DESPLEGABLE DE 3 PUNTITOS (SIEMPRE VISIBLE) -->
+    <div id="fs-dots-wrapper" class="absolute top-2.5 right-2.5 z-[85] flex flex-row-reverse items-center gap-2">
       <!-- Botón de 3 puntitos -->
       <button type="button" id="btn-fs-dots" title="Menú"
         class="w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 border-2 border-slate-600/80 hover:border-amber-400 shadow-xl flex items-center justify-center text-xl font-bold backdrop-blur-md transition">
@@ -343,7 +374,7 @@
 
       <!-- Barra completa desplegable -->
       <div id="fs-dots-panel"
-        class="hidden bg-slate-950/95 border-2 border-slate-700 rounded-2xl p-2.5 shadow-2xl backdrop-blur-md flex flex-wrap items-center justify-end gap-1.5 max-w-[92vw]">
+        class="hidden bg-transparent border-0 rounded-2xl p-1 flex flex-wrap items-center justify-end gap-1.5 max-w-[92vw]">
         <button type="button" data-proxy-btn="btn-open-ranking"
           class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 transition flex items-center gap-1 shadow">
           <span>🏆</span> <span>Ranking</span>
@@ -384,7 +415,7 @@
 
         <button type="button" data-proxy-btn="btn-fullscreen"
           class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-fuchsia-600/80 hover:bg-fuchsia-500 text-white border border-fuchsia-300/50 flex items-center gap-1.5 shadow">
-          <span>⛶</span> <span>Salir</span>
+          <span>⛶</span> <span id="fs-fullscreen-label">Pantalla completa</span>
         </button>
 
         <button type="button" data-proxy-btn="btn-pause"
@@ -406,23 +437,20 @@
           const speedLabel = document.getElementById('header-speed-label');
           const touchLabel = document.getElementById('touch-status-label');
           const soundIcon = document.getElementById('sound-icon');
+          const fsLabel = document.getElementById('fs-fullscreen-label');
+          const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains('fs-mode'));
 
           if (mapIcon) document.getElementById('fs-map-icon').textContent = mapIcon.textContent;
           if (stadLabel) document.getElementById('fs-stadium-label').textContent = stadLabel.textContent;
           if (speedLabel) document.getElementById('fs-speed-label').textContent = speedLabel.textContent;
           if (touchLabel) document.getElementById('fs-touch-label').textContent = touchLabel.textContent;
           if (soundIcon) document.getElementById('fs-sound-icon').textContent = soundIcon.textContent;
+          if (fsLabel) fsLabel.textContent = isFs ? 'Salir' : 'Pantalla completa';
         }
 
         function updateFsMenuVisibility() {
-          const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-          if (isFs) {
-            wrapper.classList.remove('hidden');
-            syncFsLabels();
-          } else {
-            wrapper.classList.add('hidden');
-            panel.classList.add('hidden');
-          }
+          wrapper.classList.remove('hidden');
+          syncFsLabels();
         }
 
         btnDots.addEventListener('click', function (e) {
@@ -856,24 +884,21 @@
     <!-- MENÚ PRINCIPAL OVERLAY -->
     <!-- MENÚ PRINCIPAL OVERLAY -->
     <div id="menu-modal"
-      class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-3 z-30 overflow-y-auto">
+      class="hidden absolute inset-0 bg-transparent flex items-center justify-center p-2 sm:p-3 z-30 overflow-y-auto">
       <!-- Fondo borroso de la pantalla de inicio -->
       <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden bg-slate-950">
         <img src="fondo-inicio.jpg" alt=""
           class="w-full h-full object-cover scale-110 blur-md brightness-50 select-none">
       </div>
 
-      <div
-        class="max-w-2xl w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-600 rounded-2xl sm:rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-2xl text-center relative overflow-hidden my-auto">
-        <div class="absolute -top-20 -left-20 w-44 h-44 bg-red-500/20 rounded-full blur-2xl pointer-events-none"></div>
-        <div class="absolute -bottom-20 -right-20 w-44 h-44 bg-blue-500/20 rounded-full blur-2xl pointer-events-none">
-        </div>
+      <div id="menu-card"
+        class="max-w-2xl w-full bg-transparent border-0 rounded-2xl sm:rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3 text-center relative my-auto transition-colors duration-200">
 
         <!-- MENÚ EN PASOS: 1) ELEGIR MODO | FLUJO 1P (3 PASOS) | FLUJO 2P -->
         <div id="menu-steps-wrapper">
           <!-- PASO 1: SELECCIÓN DE MODO DE JUEGO -->
           <div id="menu-step-1" class="my-3">
-            <p class="text-[11px] sm:text-xs font-arcade tracking-widest text-slate-300 uppercase mb-3">
+            <p class="text-[11px] sm:text-xs font-arcade tracking-widest text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] uppercase mb-3">
               ¿Qué modo quieres jugar?
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1335,10 +1360,38 @@
               if (num === 3) renderDuoMaps();
             }
 
+            function setWizardCardBg(hasBg) {
+              const card = document.getElementById('menu-card');
+              const ctrlBox = document.getElementById('menu-controls-box');
+              const p1Box = document.getElementById('menu-p1-box');
+              const p2Box = document.getElementById('menu-p2-box');
+              if (card) {
+                card.className = hasBg
+                  ? 'max-w-2xl w-full bg-gradient-to-b from-slate-800/95 to-slate-900/95 border-2 border-slate-600 rounded-2xl sm:rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-2xl text-center relative my-auto transition-colors duration-200'
+                  : 'max-w-2xl w-full bg-transparent border-0 rounded-2xl sm:rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3 text-center relative my-auto transition-colors duration-200';
+              }
+              if (ctrlBox) {
+                ctrlBox.className = hasBg
+                  ? 'bg-slate-950/75 rounded-xl p-2 border border-slate-800 transition-colors duration-200'
+                  : 'bg-transparent rounded-xl p-2 border border-white/15 transition-colors duration-200';
+              }
+              if (p1Box) {
+                p1Box.className = hasBg
+                  ? 'bg-slate-900/95 px-2.5 py-1 rounded-lg border border-red-500/30 transition-colors duration-200'
+                  : 'bg-transparent px-2.5 py-1 rounded-lg border border-red-400/50 transition-colors duration-200';
+              }
+              if (p2Box) {
+                p2Box.className = hasBg
+                  ? 'bg-slate-900/95 px-2.5 py-1 rounded-lg border border-sky-500/30 transition-colors duration-200'
+                  : 'bg-transparent px-2.5 py-1 rounded-lg border border-sky-400/50 transition-colors duration-200';
+              }
+            }
+
             function showMainModes() {
               step1.classList.remove('hidden');
               soloWizard.classList.add('hidden');
               step2.classList.add('hidden');
+              setWizardCardBg(false);
             }
 
             /* ===== EVENTOS ===== */
@@ -1346,6 +1399,7 @@
               step1.classList.add('hidden');
               step2.classList.add('hidden');
               soloWizard.classList.remove('hidden');
+              setWizardCardBg(true);
               if (typeof audio !== 'undefined') audio.playUIClick(560);
               goSoloStep(1);
             });
@@ -1354,6 +1408,7 @@
               step1.classList.add('hidden');
               soloWizard.classList.add('hidden');
               step2.classList.remove('hidden');
+              setWizardCardBg(true);
               if (typeof audio !== 'undefined') audio.playUIClick(560);
               goDuoStep(1);
             });
@@ -1441,9 +1496,9 @@
         </div>
 
         <!-- Resumen Dinámico de Controles y Botones de Ajustes / Teclas -->
-        <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800">
+        <div id="menu-controls-box" class="bg-transparent rounded-xl p-2 border border-white/15 transition-colors duration-200">
           <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-            <span class="text-[10px] font-arcade text-slate-300 tracking-wider">⌨️ CONTROLES Y VELOCIDAD</span>
+            <span class="text-[10px] font-arcade text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] tracking-wider">⌨️ CONTROLES Y VELOCIDAD</span>
             <div class="flex items-center gap-1.5">
               <button id="btn-menu-settings"
                 class="px-2.5 py-0.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-arcade text-[10px] transition shadow flex items-center gap-1">
@@ -1455,22 +1510,22 @@
               </button>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2 text-left text-[10px] text-slate-300">
-            <div class="bg-slate-900/95 px-2.5 py-1 rounded-lg border border-red-500/30">
+          <div class="grid grid-cols-2 gap-2 text-left text-[10px] text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+            <div id="menu-p1-box" class="bg-transparent px-2.5 py-1 rounded-lg border border-red-400/50 transition-colors duration-200">
               <strong class="text-red-400 font-arcade block text-[9px] leading-tight">JUGADOR 1</strong>
               <p class="truncate">Mover/Saltar: <span id="menu-p1-move" class="font-mono font-bold text-white">A / D /
                   W</span></p>
               <p class="truncate">Patear: <span id="menu-p1-kick"
-                  class="px-1 py-0.5 bg-slate-800 rounded text-emerald-300 font-bold">F</span> • Habilidad: <span
-                  id="menu-p1-super" class="px-1 py-0.5 bg-amber-500/20 rounded text-amber-300 font-bold">G</span></p>
+                  class="px-1 py-0.5 bg-slate-900/60 rounded text-emerald-300 font-bold">F</span> • Habilidad: <span
+                  id="menu-p1-super" class="px-1 py-0.5 bg-amber-500/30 rounded text-amber-300 font-bold">G</span></p>
             </div>
-            <div class="bg-slate-900/95 px-2.5 py-1 rounded-lg border border-sky-500/30">
+            <div id="menu-p2-box" class="bg-transparent px-2.5 py-1 rounded-lg border border-sky-400/50 transition-colors duration-200">
               <strong class="text-sky-400 font-arcade block text-[9px] leading-tight">JUGADOR 2</strong>
               <p class="truncate">Mover/Saltar: <span id="menu-p2-move" class="font-mono font-bold text-white">← / → /
                   ↑</span></p>
               <p class="truncate">Patear: <span id="menu-p2-kick"
-                  class="px-1 py-0.5 bg-slate-800 rounded text-emerald-300 font-bold">L</span> • Habilidad: <span
-                  id="menu-p2-super" class="px-1 py-0.5 bg-amber-500/20 rounded text-amber-300 font-bold">K</span></p>
+                  class="px-1 py-0.5 bg-slate-900/60 rounded text-emerald-300 font-bold">L</span> • Habilidad: <span
+                  id="menu-p2-super" class="px-1 py-0.5 bg-amber-500/30 rounded text-amber-300 font-bold">K</span></p>
             </div>
           </div>
         </div>
@@ -2038,16 +2093,6 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-200 mb-3">
           <div class="bg-slate-950/80 p-2 rounded-xl border border-slate-800">
-            <strong class="font-arcade text-amber-300 block">🇸🇪 HARRY LION</strong>
-            <span class="text-emerald-400 font-bold">🔨 Martillo de Thor:</span> Tiro eléctrico demoledor que invoca un
-            rayo y lanza al rival por los aires.
-          </div>
-          <div class="bg-slate-950/80 p-2 rounded-xl border border-slate-800">
-            <strong class="font-arcade text-amber-300 block">🇧🇷 LUCAS BLEU</strong>
-            <span class="text-emerald-400 font-bold">🍌 Banana Clon:</span> Disparo con efecto curvo en el aire que
-            genera 2 balones holográficos señuelo.
-          </div>
-          <div class="bg-slate-950/80 p-2 rounded-xl border border-slate-800">
             <strong class="font-arcade text-amber-300 block">🇲🇽 MATEO AZTECA</strong>
             <span class="text-emerald-400 font-bold">☄️ Meteorito Quetzal:</span> Se eleva al cielo y cae en picada
             ardiente directo hacia el ángulo.
@@ -2058,14 +2103,24 @@
             balón y dispara un láser sin gravedad.
           </div>
           <div class="bg-slate-950/80 p-2 rounded-xl border border-slate-800">
-            <strong class="font-arcade text-amber-300 block">🇪🇬 SAMUEL INDOMITO</strong>
-            <span class="text-emerald-400 font-bold">🌪️ Maldición de Arena:</span> Hunde al rival en arenas movedizas
-            (lento y sin salto) y lanza un tornado.
-          </div>
-          <div class="bg-slate-950/80 p-2 rounded-xl border border-slate-800">
             <strong class="font-arcade text-amber-300 block">🇦🇷 LEO DIEZ</strong>
             <span class="text-emerald-400 font-bold">❄️ Cometa Glaciar:</span> Congela al rival dentro de un bloque de
             hielo cristalino al instante.
+          </div>
+          <div class="bg-slate-950/80 p-2 rounded-xl border border-slate-800">
+            <strong class="font-arcade text-amber-300 block">🏴󠁧󠁢󠁥󠁮󠁧󠁿 HARRY LION</strong>
+            <span class="text-emerald-400 font-bold">🔨 Martillo Real:</span> Tiro relámpago demoledor que invoca un
+            rayo y lanza al rival por los aires.
+          </div>
+          <div class="bg-slate-950/80 p-2 rounded-xl border border-slate-800">
+            <strong class="font-arcade text-amber-300 block">🇫🇷 LUCAS BLEU</strong>
+            <span class="text-emerald-400 font-bold">🍌 Banana Clon:</span> Disparo con efecto curvo en el aire que
+            genera 2 balones holográficos señuelo.
+          </div>
+          <div class="bg-slate-950/80 p-2 rounded-xl border border-slate-800">
+            <strong class="font-arcade text-amber-300 block">🇨🇲 SAMUEL INDÓMITO</strong>
+            <span class="text-emerald-400 font-bold">🌪️ Furia Indomable:</span> Atrapa al rival en arenas movedizas
+            (lento y sin salto) y lanza un tornado.
           </div>
         </div>
         <button id="btn-ok-help"
@@ -2169,7 +2224,7 @@
             <h3 id="ranking-modal-title" class="font-arcade text-base sm:text-xl text-amber-400">🏆 RANKING MUNDIAL (TOP
               10)
             </h3>
-            <p class="text-[11px] text-slate-400">Estadísticas sincronizadas en vivo con TiDB Cloud</p>
+            <p class="text-[11px] text-slate-400">Estadísticas globales en vivo</p>
           </div>
           <button id="btn-close-ranking"
             class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 font-bold hover:bg-slate-700">✕</button>
@@ -2227,9 +2282,6 @@
               </tr>
             </thead>
             <tbody id="ranking-table-body" class="divide-y divide-slate-800 text-slate-200">
-              <tr>
-                <td colspan="6" class="py-4 text-center text-slate-400">Cargando tabla de posiciones...</td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -2289,6 +2341,10 @@
       constructor() {
         this.ctx = null;
         this.muted = false;
+        this.crowdNode = null;
+        this.crowdGain = null;
+        this.crowdLfo = null;
+        this.crowdActive = false;
       }
 
       init() {
@@ -2303,7 +2359,90 @@
 
       toggleMute() {
         this.muted = !this.muted;
+        if (this.muted) this.stopStadiumAmbience();
+        else if (typeof gameState !== 'undefined' && ['playing', 'countdown', 'goal'].includes(gameState.phase)) {
+          this.startStadiumAmbience();
+        }
         return this.muted;
+      }
+
+      playCountdownBeep(isGo = false) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = isGo ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(isGo ? 880 : 520, now);
+        if (isGo) osc.frequency.exponentialRampToValueAtTime(1180, now + 0.16);
+        gain.gain.setValueAtTime(isGo ? 0.24 : 0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.22 : 0.12));
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + (isGo ? 0.24 : 0.13));
+      }
+
+      startStadiumAmbience() {
+        if (this.muted || this.crowdActive) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const sampleRate = this.ctx.sampleRate;
+          const length = sampleRate * 3;
+          const buffer = this.ctx.createBuffer(1, length, sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (lastOut + (0.04 * white)) / 1.04;
+            lastOut = data[i];
+            data[i] *= 2.4;
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(620, this.ctx.currentTime);
+          filter.Q.setValueAtTime(0.85, this.ctx.currentTime);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.055, this.ctx.currentTime + 0.6);
+
+          const lfo = this.ctx.createOscillator();
+          const lfoGain = this.ctx.createGain();
+          lfo.frequency.setValueAtTime(0.28, this.ctx.currentTime);
+          lfoGain.gain.setValueAtTime(0.014, this.ctx.currentTime);
+          lfo.connect(lfoGain);
+          lfoGain.connect(gain.gain);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start();
+          lfo.start();
+
+          this.crowdNode = src;
+          this.crowdGain = gain;
+          this.crowdLfo = lfo;
+          this.crowdActive = true;
+        } catch (e) { }
+      }
+
+      stopStadiumAmbience() {
+        if (!this.crowdActive) return;
+        this.crowdActive = false;
+        try {
+          if (this.crowdNode) this.crowdNode.stop();
+          if (this.crowdLfo) this.crowdLfo.stop();
+        } catch (e) { }
+        this.crowdNode = null;
+        this.crowdGain = null;
+        this.crowdLfo = null;
       }
 
       playUIClick(freq = 520) {
@@ -4583,10 +4722,9 @@
           if (Math.abs(this.vy) < 1.3) this.vy = 0;
         }
 
-        if (this.y - this.radius <= 50) {
-          this.y = 50 + this.radius;
+        if (this.y - this.radius <= -160) {
+          this.y = -160 + this.radius;
           this.vy = Math.abs(this.vy) * 0.75;
-          audio.playBounce(0.5);
         }
 
         const crossbars = [
@@ -5836,7 +5974,10 @@
       id_torneo: null,
       ronda: 'Amistoso',
       team1: null,
-      team2: null
+      team2: null,
+      countdownTimer: 0,
+      countdownStep: 0,
+      slowMoTimer: 0
     };
 
     const ROUND_NAMES = ['Cuartos', 'Semifinal', 'Final'];
@@ -6363,6 +6504,16 @@
       });
     }
 
+    function startKickoffCountdown(kickoffDir = 0) {
+      player1.resetPosition();
+      player2.resetPosition();
+      ball.reset(kickoffDir);
+      gameState.phase = 'countdown';
+      gameState.countdownTimer = 1650;
+      gameState.countdownStep = 3;
+      audio.playCountdownBeep(false);
+    }
+
     function startNewMatch(mode, isTournamentMatch = false) {
       if (!isTournamentMatch) {
         resetTournamentState();
@@ -6372,13 +6523,11 @@
       gameState.score2 = 0;
       gameState.timeRemaining = userSettings.matchDuration;
       gameState.isGoldenGoal = false;
-      gameState.phase = 'playing';
+      gameState.slowMoTimer = 0;
 
       player1.superCharge = 30;
       player2.superCharge = 30;
-      player1.resetPosition();
-      player2.resetPosition();
-      ball.reset(0);
+      startKickoffCountdown(0);
 
       lastTimestamp = performance.now();
       timerAccumulator = 0;
@@ -6400,7 +6549,6 @@
 
       syncMatchControlsVisibility();
       updateHUD();
-      audio.playWhistle(false);
 
       const introText = isTournamentMatch && gameState.team1 && gameState.team2
         ? `🏆 ${gameState.ronda.toUpperCase()}: ${gameState.team1.abreviatura} VS ${gameState.team2.abreviatura}`
@@ -6435,6 +6583,12 @@
         leftNet.triggerImpact(ball.y, 24);
       }
 
+      const isDecisiveGoal = gameState.isGoldenGoal ||
+        (tournamentState.active && tournamentState.roundIndex === 2) ||
+        ball.isSuperShot;
+      if (isDecisiveGoal) {
+        gameState.slowMoTimer = 38;
+      }
       ball.isSuperShot = false;
       audio.playGoalCheer();
       updateHUD();
@@ -6464,7 +6618,8 @@
         const resultado = await respuesta.json();
         if (resultado.ok) {
           console.log('✅ Partido guardado en TiDB Cloud');
-          spawnFloatingText('☁️ ¡PARTIDO GUARDADO EN BD!', W / 2, H / 2 + 80, '#4ade80', 0.85);
+          Object.keys(rankingCache).forEach(k => delete rankingCache[k]);
+          spawnFloatingText('🏆 ¡PARTIDO REGISTRADO!', W / 2, H / 2 + 80, '#4ade80', 0.85);
         }
       } catch (err) {
         console.warn('⚠️ No se pudo conectar con el servidor de BD:', err);
@@ -6614,9 +6769,30 @@
       const dt = Math.min(34, Math.max(1, timestamp - lastTimestamp));
       lastTimestamp = timestamp;
 
-      const step = (dt / 16.6667) * userSettings.gameSpeed;
+      let timeScale = 1;
+      if (gameState.slowMoTimer > 0) {
+        gameState.slowMoTimer -= (dt / 16.6667);
+        if (gameState.slowMoTimer < 0) gameState.slowMoTimer = 0;
+        timeScale = 0.32;
+      }
 
-      if (gameState.phase === 'playing') {
+      const step = (dt / 16.6667) * userSettings.gameSpeed * timeScale;
+
+      if (gameState.phase === 'countdown') {
+        gameState.countdownTimer -= dt;
+        const nextStep = Math.ceil(gameState.countdownTimer / 550);
+        if (nextStep !== gameState.countdownStep && nextStep > 0) {
+          gameState.countdownStep = nextStep;
+          audio.playCountdownBeep(false);
+        }
+        if (gameState.countdownTimer <= 0) {
+          gameState.phase = 'playing';
+          gameState.countdownStep = 0;
+          audio.playCountdownBeep(true);
+          audio.playWhistle(false);
+          spawnFloatingText('¡YA!', W / 2, H / 2 - 40, '#4ade80', 1.55);
+        }
+      } else if (gameState.phase === 'playing') {
         timerAccumulator += dt;
         if (timerAccumulator >= 1000) {
           timerAccumulator -= 1000;
@@ -6655,11 +6831,7 @@
           if (gameState.isGoldenGoal) {
             endMatch();
           } else {
-            player1.resetPosition();
-            player2.resetPosition();
-            ball.reset(gameState.lastScorer === 1 ? 1 : -1);
-            gameState.phase = 'playing';
-            audio.playWhistle(false);
+            startKickoffCountdown(gameState.lastScorer === 1 ? 1 : -1);
           }
         }
       }
@@ -6783,6 +6955,75 @@
         grad.addColorStop(1, gameState.lastScorer === 1 ? '#ef4444' : '#38bdf8');
         ctx.fillStyle = grad;
         ctx.fillText(golText, 0, 0);
+        ctx.restore();
+      }
+
+      // Indicador superior cuando el balón sube muy alto o sale de cámara
+      if ((gameState.phase === 'playing' || gameState.phase === 'goal') && ball.y < 30) {
+        ctx.save();
+        const bx = Math.max(60, Math.min(W - 60, ball.x));
+        const pulse = 1 + Math.sin(performance.now() * 0.02) * 0.12;
+        ctx.translate(bx, 34);
+        ctx.scale(pulse, pulse);
+
+        // Triángulo apuntando arriba
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(-12, -2);
+        ctx.lineTo(12, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Mini círculo con balón
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(0, 12, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚽', 0, 13);
+        ctx.restore();
+      }
+
+      // Cuenta regresiva arcade 3, 2, 1
+      if (gameState.phase === 'countdown' && gameState.countdownStep > 0) {
+        ctx.save();
+        const subProgress = (gameState.countdownTimer % 550) / 550;
+        const popScale = 1 + (1 - subProgress) * 0.35;
+        ctx.translate(W / 2, H / 2 - 20);
+        ctx.scale(popScale, popScale);
+        ctx.font = 'bold 118px "Russo One", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 14;
+        const numText = String(gameState.countdownStep);
+        ctx.strokeText(numText, 0, 0);
+        const cGrad = ctx.createLinearGradient(0, -55, 0, 55);
+        cGrad.addColorStop(0, '#ffffff');
+        cGrad.addColorStop(0.55, '#facc15');
+        cGrad.addColorStop(1, '#f97316');
+        ctx.fillStyle = cGrad;
+        ctx.fillText(numText, 0, 0);
+        ctx.restore();
+      }
+
+      // Destello dramático suave durante cámara lenta
+      if (gameState.slowMoTimer > 0) {
+        ctx.save();
+        const vGrad = ctx.createRadialGradient(W / 2, H / 2, W * 0.25, W / 2, H / 2, W * 0.68);
+        vGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        vGrad.addColorStop(1, 'rgba(250, 204, 21, 0.22)');
+        ctx.fillStyle = vGrad;
+        ctx.fillRect(0, 0, W, H);
         ctx.restore();
       }
 
@@ -6910,7 +7151,22 @@
 
     let returnToPauseAfterSubmodal = false;
 
+    function closeAllUtilityModals(exceptModal = null) {
+      [settingsModal, keysModal, helpModal, rankingModal, worldMapModal].forEach(m => {
+        if (m && m !== exceptModal) m.classList.add('hidden');
+      });
+      if (exceptModal !== keysModal && listeningSlot) {
+        listeningSlot = null;
+        syncAllKeyUI();
+      }
+    }
+
     function openSettingsModal() {
+      if (!settingsModal.classList.contains('hidden')) {
+        closeSettingsModal();
+        return;
+      }
+      closeAllUtilityModals(settingsModal);
       audio.playUIClick(540);
       if (gameState.phase === 'playing') {
         gameState.phase = 'paused';
@@ -7067,6 +7323,11 @@
     });
 
     function openKeysModal() {
+      if (!keysModal.classList.contains('hidden')) {
+        closeKeysModal();
+        return;
+      }
+      closeAllUtilityModals(keysModal);
       audio.playUIClick(520);
       if (gameState.phase === 'playing') {
         gameState.phase = 'paused';
@@ -7173,6 +7434,11 @@
 
     function openWorldMapModal() {
       if (gameState.phase !== 'menu') return;
+      if (!worldMapModal.classList.contains('hidden')) {
+        closeWorldMapModal();
+        return;
+      }
+      closeAllUtilityModals(worldMapModal);
       audio.playUIClick(560);
       updateCharacterAndStadiumUI();
       worldMapModal.classList.remove('hidden');
@@ -7202,6 +7468,7 @@
     });
 
     document.getElementById('btn-pause').addEventListener('click', () => {
+      closeAllUtilityModals();
       if (gameState.phase === 'playing' || gameState.phase === 'paused') {
         togglePauseMenu();
       } else if (gameState.phase === 'goal') {
@@ -7270,6 +7537,12 @@
     document.getElementById('btn-pause-sound').addEventListener('click', toggleSoundState);
 
     document.getElementById('btn-help').addEventListener('click', () => {
+      if (!helpModal.classList.contains('hidden')) {
+        closeHelpModal();
+        return;
+      }
+      closeAllUtilityModals(helpModal);
+      audio.playUIClick(540);
       if (gameState.phase === 'playing') gameState.phase = 'paused';
       helpModal.classList.remove('hidden');
       syncMatchControlsVisibility();
@@ -7292,7 +7565,9 @@
     const hudOverlay = document.getElementById('hud-overlay');
 
     function syncMatchControlsVisibility() {
-      const isMatchActive = (gameState.phase === 'playing' || gameState.phase === 'goal');
+      const isMatchActive = (gameState.phase === 'playing' || gameState.phase === 'goal' || gameState.phase === 'countdown');
+      if (isMatchActive && !audio.muted) audio.startStadiumAmbience();
+      else audio.stopStadiumAmbience();
       const isInMenu = (gameState.phase === 'menu');
       const st = STADIUMS[currentStadiumIndex];
       const pauseRestartBtn = document.getElementById('btn-pause-restart');
@@ -7426,11 +7701,8 @@
      ********************************************************************/
     const p1NickInput = document.getElementById('input-p1-nickname');
     const p2NickInput = document.getElementById('input-p2-nickname');
-    if (localStorage.getItem('hs_nick_p1')) p1NickInput.value = localStorage.getItem('hs_nick_p1');
-    if (localStorage.getItem('hs_nick_p2')) p2NickInput.value = localStorage.getItem('hs_nick_p2');
-
-    p1NickInput.addEventListener('input', () => localStorage.setItem('hs_nick_p1', p1NickInput.value));
-    p2NickInput.addEventListener('input', () => localStorage.setItem('hs_nick_p2', p2NickInput.value));
+    p1NickInput.value = '';
+    p2NickInput.value = '';
 
     let currentRankTab = 'general';
     let currentRankTorneoId = 3; // 3 = Mundial, 1 = Liga MX, 2 = CONCACAF
@@ -7454,7 +7726,10 @@
       });
     }
 
-    async function cargarRankingMundial() {
+    const rankingCache = {};
+    const RANKING_CACHE_TTL = 30000;
+
+    async function cargarRankingMundial(forceRefresh = false) {
       syncRankingTabsUI();
       const thead = document.getElementById('ranking-table-head');
       const tbody = document.getElementById('ranking-table-body');
@@ -7506,21 +7781,14 @@
         </tr>`;
       }
 
-      tbody.innerHTML = `<tr><td colspan="${cols}" class="py-4 text-center text-slate-400">Consultando TiDB Cloud...</td></tr>`;
-
-      try {
-        const res = await fetch(endpoint);
-        const data = await res.json();
+      const renderRows = (data) => {
         const rows = data.ranking || data.datos || [];
-
         if (!data.ok || !rows.length) {
           tbody.innerHTML = `<tr><td colspan="${cols}" class="py-4 text-center text-slate-400">Aún no hay registros en esta categoría.</td></tr>`;
           return;
         }
-
         tbody.innerHTML = rows.map((row, idx) => {
           const medalla = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
-
           if (currentRankTab === 'campeones') {
             return `<tr class="hover:bg-slate-800/50">
               <td class="py-2 px-3 font-arcade text-amber-400">${medalla}</td>
@@ -7528,7 +7796,6 @@
               <td class="py-2 px-3 text-center text-emerald-400 font-arcade">${row.usos}</td>
             </tr>`;
           }
-
           if (currentRankTab === 'mapas') {
             return `<tr class="hover:bg-slate-800/50">
               <td class="py-2 px-3 font-arcade text-amber-400">${medalla}</td>
@@ -7536,7 +7803,6 @@
               <td class="py-2 px-3 text-center text-sky-400 font-arcade">${row.partidos}</td>
             </tr>`;
           }
-
           return `<tr class="hover:bg-slate-800/50">
             <td class="py-2 px-3 font-arcade text-amber-400">${medalla}</td>
             <td class="py-2 px-3 font-bold text-white">${escapeHtml(row.nombre_usuario)}</td>
@@ -7546,6 +7812,22 @@
             <td class="py-2 px-3 text-center text-sky-300 font-mono">${row.goles_favor} / ${row.goles_contra}</td>
           </tr>`;
         }).join('');
+      };
+
+      const cached = rankingCache[endpoint];
+      if (!forceRefresh && cached && (Date.now() - cached.ts < RANKING_CACHE_TTL)) {
+        renderRows(cached.data);
+        return;
+      }
+
+      tbody.innerHTML = `<tr><td colspan="${cols}" class="py-6 text-center"><div class="rank-spinner mx-auto"></div></td></tr>`;
+
+      try {
+        const res = await fetch(endpoint);
+        const data = await res.json();
+        rankingCache[endpoint] = { data, ts: Date.now() };
+        renderRows(data);
+        return;
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="${cols}" class="py-4 text-center text-red-400">❌ Error conectando con el servidor en la nube.</td></tr>`;
       }
@@ -7568,6 +7850,11 @@
     });
 
     document.getElementById('btn-open-ranking').addEventListener('click', () => {
+      if (!rankingModal.classList.contains('hidden')) {
+        document.getElementById('btn-close-ranking').click();
+        return;
+      }
+      closeAllUtilityModals(rankingModal);
       audio.playUIClick(580);
       if (gameState.phase === 'playing') gameState.phase = 'paused';
       rankingModal.classList.remove('hidden');
@@ -7587,7 +7874,7 @@
 
     document.getElementById('btn-refresh-ranking').addEventListener('click', () => {
       audio.playUIClick(620);
-      cargarRankingMundial();
+      cargarRankingMundial(true);
     });
 
     /********************************************************************
@@ -7638,6 +7925,8 @@
 
     function requestMatchStart(mode) {
       pendingMatchMode = mode;
+      p1NickInput.value = '';
+      p2NickInput.value = '';
       const is2p = mode === '2p';
       const isTourn = mode === 'tournament';
 
@@ -7836,6 +8125,32 @@
       });
 
       setInterval(syncMenuMusic, 250);
+    })();
+  </script>
+  <!-- FONDO BORROSO AUTOMÁTICO EN TODOS LOS MODALES -->
+  <script>
+    (function () {
+      const modalIds = [
+        'username-modal',
+        'ranking-modal',
+        'settings-modal',
+        'keys-modal',
+        'help-modal',
+        'world-map-modal',
+        'tournament-select-modal',
+        'bracket-modal',
+        'trophy-modal'
+      ];
+
+      modalIds.forEach(function (id) {
+        const modal = document.getElementById(id);
+        if (!modal || modal.querySelector('.auto-bg-inicio')) return;
+
+        const bg = document.createElement('div');
+        bg.className = 'auto-bg-inicio fixed inset-0 -z-10 pointer-events-none overflow-hidden bg-slate-950';
+        bg.innerHTML = '<img src="fondo-inicio.jpg" alt="" class="w-full h-full object-cover scale-110 blur-md brightness-50 select-none">';
+        modal.prepend(bg);
+      });
     })();
   </script>
 </body>
