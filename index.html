@@ -1495,20 +1495,10 @@
           </div>
         </div>
 
-        <!-- Resumen Dinámico de Controles y Botones de Ajustes / Teclas -->
+        <!-- Resumen Dinámico de Controles -->
         <div id="menu-controls-box" class="bg-transparent rounded-xl p-2 border border-white/15 transition-colors duration-200">
-          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-            <span class="text-[10px] font-arcade text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] tracking-wider">⌨️ CONTROLES Y VELOCIDAD</span>
-            <div class="flex items-center gap-1.5">
-              <button id="btn-menu-settings"
-                class="px-2.5 py-0.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-arcade text-[10px] transition shadow flex items-center gap-1">
-                <span>⚙️</span> <span id="menu-speed-btn-label">VELOCIDAD (0.85x)</span>
-              </button>
-              <button id="btn-menu-keys"
-                class="px-2.5 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-arcade text-[10px] transition shadow flex items-center gap-1">
-                <span>⌨️</span> TECLAS
-              </button>
-            </div>
+          <div class="flex items-center justify-between gap-1.5 mb-1">
+            <span class="text-[10px] font-arcade text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] tracking-wider">⌨️ CONTROLES</span>
           </div>
           <div class="grid grid-cols-2 gap-2 text-left text-[10px] text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
             <div id="menu-p1-box" class="bg-transparent px-2.5 py-1 rounded-lg border border-red-400/50 transition-colors duration-200">
@@ -2341,10 +2331,6 @@
       constructor() {
         this.ctx = null;
         this.muted = false;
-        this.crowdNode = null;
-        this.crowdGain = null;
-        this.crowdLfo = null;
-        this.crowdActive = false;
       }
 
       init() {
@@ -2359,10 +2345,6 @@
 
       toggleMute() {
         this.muted = !this.muted;
-        if (this.muted) this.stopStadiumAmbience();
-        else if (typeof gameState !== 'undefined' && ['playing', 'countdown', 'goal'].includes(gameState.phase)) {
-          this.startStadiumAmbience();
-        }
         return this.muted;
       }
 
@@ -2382,67 +2364,6 @@
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + (isGo ? 0.24 : 0.13));
-      }
-
-      startStadiumAmbience() {
-        if (this.muted || this.crowdActive) return;
-        this.init();
-        if (!this.ctx) return;
-        try {
-          const sampleRate = this.ctx.sampleRate;
-          const length = sampleRate * 3;
-          const buffer = this.ctx.createBuffer(1, length, sampleRate);
-          const data = buffer.getChannelData(0);
-          let lastOut = 0;
-          for (let i = 0; i < length; i++) {
-            const white = Math.random() * 2 - 1;
-            data[i] = (lastOut + (0.04 * white)) / 1.04;
-            lastOut = data[i];
-            data[i] *= 2.4;
-          }
-          const src = this.ctx.createBufferSource();
-          src.buffer = buffer;
-          src.loop = true;
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(620, this.ctx.currentTime);
-          filter.Q.setValueAtTime(0.85, this.ctx.currentTime);
-
-          const gain = this.ctx.createGain();
-          gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.055, this.ctx.currentTime + 0.6);
-
-          const lfo = this.ctx.createOscillator();
-          const lfoGain = this.ctx.createGain();
-          lfo.frequency.setValueAtTime(0.28, this.ctx.currentTime);
-          lfoGain.gain.setValueAtTime(0.014, this.ctx.currentTime);
-          lfo.connect(lfoGain);
-          lfoGain.connect(gain.gain);
-
-          src.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.ctx.destination);
-          src.start();
-          lfo.start();
-
-          this.crowdNode = src;
-          this.crowdGain = gain;
-          this.crowdLfo = lfo;
-          this.crowdActive = true;
-        } catch (e) { }
-      }
-
-      stopStadiumAmbience() {
-        if (!this.crowdActive) return;
-        this.crowdActive = false;
-        try {
-          if (this.crowdNode) this.crowdNode.stop();
-          if (this.crowdLfo) this.crowdLfo.stop();
-        } catch (e) { }
-        this.crowdNode = null;
-        this.crowdGain = null;
-        this.crowdLfo = null;
       }
 
       playUIClick(freq = 520) {
@@ -3166,7 +3087,7 @@
       const spdText = `${Number(userSettings.gameSpeed).toFixed(2).replace(/\.00$/, '.0')}x`;
       document.getElementById('settings-speed-badge').textContent = spdText;
       document.getElementById('header-speed-label').textContent = `Ajustes (${spdText})`;
-      document.getElementById('menu-speed-btn-label').textContent = `VELOCIDAD (${spdText})`;
+      const menuSpdLbl = document.getElementById('menu-speed-btn-label'); if (menuSpdLbl) menuSpdLbl.textContent = `VELOCIDAD (${spdText})`;
       document.getElementById('speed-range-slider').value = userSettings.gameSpeed;
 
       document.querySelectorAll('.speed-preset-btn').forEach(btn => {
@@ -7196,7 +7117,7 @@
     }
 
     document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
-    document.getElementById('btn-menu-settings').addEventListener('click', openSettingsModal);
+    const btnMenuSettings = document.getElementById('btn-menu-settings'); if (btnMenuSettings) btnMenuSettings.addEventListener('click', openSettingsModal);
     document.getElementById('btn-pause-settings').addEventListener('click', openSettingsModal);
     document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
     document.getElementById('btn-save-settings').addEventListener('click', closeSettingsModal);
@@ -7361,7 +7282,7 @@
     }
 
     document.getElementById('btn-open-keys').addEventListener('click', openKeysModal);
-    document.getElementById('btn-menu-keys').addEventListener('click', openKeysModal);
+    const btnMenuKeys = document.getElementById('btn-menu-keys'); if (btnMenuKeys) btnMenuKeys.addEventListener('click', openKeysModal);
     document.getElementById('btn-pause-keys').addEventListener('click', openKeysModal);
     document.getElementById('btn-close-keys').addEventListener('click', closeKeysModal);
     document.getElementById('btn-save-keys').addEventListener('click', closeKeysModal);
@@ -7566,12 +7487,19 @@
 
     function syncMatchControlsVisibility() {
       const isMatchActive = (gameState.phase === 'playing' || gameState.phase === 'goal' || gameState.phase === 'countdown');
-      if (isMatchActive && !audio.muted) audio.startStadiumAmbience();
-      else audio.stopStadiumAmbience();
+      const showPauseControl = isMatchActive || gameState.phase === 'paused';
+
       const isInMenu = (gameState.phase === 'menu');
       const st = STADIUMS[currentStadiumIndex];
       const pauseRestartBtn = document.getElementById('btn-pause-restart');
       if (pauseRestartBtn) pauseRestartBtn.classList.toggle('hidden', tournamentState.active);
+
+      const headerPauseBtn = document.getElementById('btn-pause');
+      const proxyPauseBtn = document.querySelector('[data-proxy-btn="btn-pause"]');
+      const floatPauseBtn = document.getElementById('fs-float-pause');
+      if (headerPauseBtn) headerPauseBtn.classList.toggle('hidden', !showPauseControl);
+      if (proxyPauseBtn) proxyPauseBtn.classList.toggle('hidden', !showPauseControl);
+      if (floatPauseBtn) floatPauseBtn.classList.toggle('hidden', !showPauseControl);
 
       if (isInMenu) {
         headerMapBtn.disabled = false;
@@ -8112,17 +8040,16 @@
 
       window.unlockMenuMusic = function () {
         audioUnlocked = true;
+        if (typeof audio !== 'undefined') audio.init();
         syncMenuMusic();
       };
 
-      // 1. Intenta reproducir apenas carga la página (funciona si el navegador lo permite)
+      document.addEventListener('pointerdown', window.unlockMenuMusic, { once: true });
+      document.addEventListener('keydown', window.unlockMenuMusic, { once: true });
+
       bgMusic.play().then(function () {
         audioUnlocked = true;
-      }).catch(function () {
-        // 2. Si el navegador lo bloqueó, se desbloquea en la primera interacción
-        document.addEventListener('pointerdown', window.unlockMenuMusic, { once: true });
-        document.addEventListener('keydown', window.unlockMenuMusic, { once: true });
-      });
+      }).catch(function () { });
 
       setInterval(syncMenuMusic, 250);
     })();
