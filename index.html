@@ -3,7 +3,10 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Cabezones Fútbol Arcade - Head Soccer 2D</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600;800&display=swap"
@@ -19,8 +22,10 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
+    html,
     body {
       margin: 0;
       padding: 0;
@@ -28,8 +33,13 @@
       font-family: var(--font-ui);
       color: #f8fafc;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
       height: 100dvh;
       width: 100vw;
+    }
+
+    body {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -174,27 +184,124 @@
       border-radius: 0;
       overflow: hidden;
       box-shadow: none;
-      background: #0b132b;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     #top-bar {
       display: none !important;
     }
 
+    /* Barra táctil transparente flotando directamente sobre la cancha */
     #touch-controls-bar {
       position: fixed;
-      bottom: 8px;
+      bottom: max(8px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      width: min(calc(100vw - 16px), 1100px);
-      background: rgba(2, 6, 23, 0.48);
+      width: min(calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)), 1220px);
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      pointer-events: none;
       z-index: 60;
+    }
+
+    #touch-controls-bar .touch-btn {
+      pointer-events: auto;
+    }
+
+    /* Botones táctiles estilo Head Soccer clásico (semitransparentes con borde dorado) */
+    .hs-arrow-btn {
+      position: relative;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
+      transition: transform 0.08s ease, filter 0.1s ease;
+    }
+
+    .hs-arrow-btn.pressed {
+      transform: translateY(3px) scale(0.94);
+      filter: brightness(1.25) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+    }
+
+    .hs-action-btn {
+      position: relative;
+      transform: skewX(-14deg);
+      background: linear-gradient(180deg, rgba(255, 248, 225, 0.38) 0%, rgba(235, 195, 130, 0.28) 100%);
+      border: 2.5px solid rgba(250, 204, 21, 0.85);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.45), inset 0 -3px 6px rgba(146, 64, 14, 0.28);
+      transition: transform 0.08s ease, filter 0.1s ease, background 0.15s ease;
+    }
+
+    .hs-action-btn > .hs-btn-inner {
+      transform: skewX(14deg);
+    }
+
+    .hs-action-btn.pressed {
+      transform: skewX(-14deg) translateY(3px) scale(0.95);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+      filter: brightness(1.22);
+    }
+
+    .hs-power-btn {
+      background: linear-gradient(180deg, rgba(255, 235, 190, 0.24) 0%, rgba(180, 110, 50, 0.20) 100%);
+      border-color: rgba(250, 204, 21, 0.68);
+    }
+
+    .hs-power-btn.super-ready {
+      opacity: 1 !important;
+      background: linear-gradient(180deg, rgba(254, 240, 138, 0.68) 0%, rgba(249, 115, 22, 0.62) 55%, rgba(220, 38, 38, 0.62) 100%) !important;
+      border-color: #fef08a !important;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.9), inset 0 2px 6px rgba(255, 255, 255, 0.75) !important;
+    }
+
+    .hs-arcade-stroke {
+      color: #291509;
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.78),
+        0 -1px 0 rgba(255, 255, 255, 0.55),
+        1px 0 0 rgba(255, 255, 255, 0.65),
+        -1px 0 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .hs-score-num {
+      color: #facc15;
+      text-shadow:
+        -2px -2px 0 #1e1005,
+         2px -2px 0 #1e1005,
+        -2px  2px 0 #1e1005,
+         2px  2px 0 #1e1005,
+         0px  3px 5px rgba(0, 0, 0, 0.75);
+    }
+
+    .hs-power-shell-left {
+      clip-path: polygon(0% 10%, 100% 34%, 97% 92%, 4% 92%);
+    }
+
+    .hs-power-shell-right {
+      clip-path: polygon(0% 34%, 100% 10%, 96% 92%, 3% 92%);
+    }
+
+    /* Mostrar atajos de teclado (G), (F), (W) únicamente en PC, nunca en celular/táctil */
+    @media (hover: none), (pointer: coarse), (max-width: 1024px) {
+      .pc-key-hint {
+        display: none !important;
+      }
     }
 
     canvas {
       width: 100%;
       height: 100%;
+      object-fit: fill;
       display: block;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
     input[type="range"] {
@@ -230,11 +337,11 @@
 
     body.fs-mode #touch-controls-bar {
       position: fixed;
-      bottom: 8px;
+      bottom: max(8px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      width: min(calc(100vw - 16px), 1100px);
-      background: rgba(2, 6, 23, 0.38);
+      width: min(calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)), 1220px);
+      background: transparent !important;
       z-index: 60;
     }
 
@@ -291,6 +398,99 @@
 
     @keyframes rankSpin {
       to { transform: rotate(360deg); }
+    }
+
+    /* ============ ADAPTACIÓN RESPONSIVA PARA CELULARES ============ */
+    #hud-overlay {
+      padding-top: max(0.45rem, env(safe-area-inset-top));
+      padding-left: max(0.5rem, env(safe-area-inset-left));
+      padding-right: calc(max(0.5rem, env(safe-area-inset-right)) + 2.75rem);
+    }
+
+    #fs-dots-wrapper {
+      top: max(0.45rem, env(safe-area-inset-top));
+      right: max(0.5rem, env(safe-area-inset-right));
+    }
+
+    .mobile-modal-backdrop {
+      padding-top: max(0.5rem, env(safe-area-inset-top)) !important;
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom)) !important;
+      padding-left: max(0.5rem, env(safe-area-inset-left)) !important;
+      padding-right: max(0.5rem, env(safe-area-inset-right)) !important;
+      align-items: flex-start;
+    }
+
+    @media (min-width: 640px) {
+      .mobile-modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .mobile-modal-card {
+      max-height: calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    /* Pantallas móviles estrechas en vertical (< 450px) */
+    @media (max-width: 450px) {
+      #touch-controls-bar {
+        bottom: max(6px, env(safe-area-inset-bottom));
+        padding: 0 2px;
+        gap: 4px;
+      }
+
+      #touch-controls-bar button[data-action="left"],
+      #touch-controls-bar button[data-action="right"] {
+        width: 64px;
+        height: 54px;
+      }
+
+      #touch-controls-bar .hs-action-btn {
+        height: 52px;
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      #touch-controls-bar .hs-action-main {
+        font-size: 12px;
+      }
+    }
+
+    /* Celulares en orientación horizontal (altura reducida <= 480px) */
+    @media (max-height: 480px) {
+      #hud-overlay {
+        padding-top: max(4px, env(safe-area-inset-top));
+      }
+
+      #score-p1,
+      #score-p2 {
+        font-size: 1.85rem;
+        line-height: 1;
+      }
+
+      #match-timer {
+        font-size: 1.15rem;
+        line-height: 1;
+      }
+
+      #touch-controls-bar {
+        bottom: max(6px, env(safe-area-inset-bottom));
+        padding: 0 6px;
+      }
+
+      #touch-controls-bar button[data-action="left"],
+      #touch-controls-bar button[data-action="right"] {
+        width: 84px;
+        height: 60px;
+      }
+
+      #touch-controls-bar .hs-action-btn {
+        height: 58px;
+        padding-left: 18px;
+        padding-right: 18px;
+      }
     }
   </style>
 </head>
@@ -365,16 +565,16 @@
     <canvas id="gameCanvas" width="1280" height="720"></canvas>
 
     <!-- MENÚ DESPLEGABLE DE 3 PUNTITOS (SIEMPRE VISIBLE) -->
-    <div id="fs-dots-wrapper" class="absolute top-2.5 right-2.5 z-[85] flex flex-row-reverse items-center gap-2">
-      <!-- Botón de 3 puntitos -->
+    <div id="fs-dots-wrapper" class="absolute z-[85] flex flex-row-reverse items-start gap-1.5 sm:gap-2">
+      <!-- Botón circular dorado estilo Head Soccer -->
       <button type="button" id="btn-fs-dots" title="Menú"
-        class="w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 border-2 border-slate-600/80 hover:border-amber-400 shadow-xl flex items-center justify-center text-xl font-bold backdrop-blur-md transition">
+        class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-b from-amber-200/90 via-amber-400/85 to-amber-600/90 hover:brightness-110 text-slate-950 border-2 border-yellow-100 shadow-xl flex items-center justify-center text-xl font-extrabold transition shrink-0">
         ⋮
       </button>
 
       <!-- Barra completa desplegable -->
       <div id="fs-dots-panel"
-        class="hidden bg-transparent border-0 rounded-2xl p-1 flex flex-wrap items-center justify-end gap-1.5 max-w-[92vw]">
+        class="hidden bg-slate-950/90 border border-slate-700/80 backdrop-blur-md shadow-2xl rounded-2xl p-1.5 flex flex-wrap items-center justify-end gap-1.5 max-w-[calc(100vw-4rem)] max-h-[82dvh] overflow-y-auto">
         <button type="button" data-proxy-btn="btn-open-ranking"
           class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 transition flex items-center gap-1 shadow">
           <span>🏆</span> <span>Ranking</span>
@@ -639,96 +839,115 @@
       </div>
     </div>
 
-    <!-- HUD MARCADOR, ESCUDOS DE EQUIPO, TORNEO Y BARRAS DE SÚPER TIRO -->
+    <!-- HUD ESTILO HEAD SOCCER CLÁSICO (BARRAS POWER + MARCADOR CENTRAL CON BANDERA Y TIME) -->
     <div id="hud-overlay"
-      class="hidden absolute top-0 left-0 w-full p-2 sm:p-4 pointer-events-none flex items-start justify-between gap-2 z-10">
-      <!-- JUGADOR 1 INFO & BARRA -->
-      <div
-        class="flex flex-col items-start w-[36%] max-w-[340px] bg-slate-950/75 border border-red-500/40 rounded-xl p-2 sm:p-2.5 backdrop-blur-sm shadow-lg">
-        <div class="flex items-center justify-between w-full mb-1 gap-1.5">
-          <div class="flex items-center gap-1.5 min-w-0">
+      class="hidden absolute top-0 left-0 w-full p-1.5 sm:p-3 pointer-events-none flex items-start justify-between gap-1.5 sm:gap-3 z-10">
+      <!-- JUGADOR 1: BARRA POWER + NOMBRE -->
+      <div class="flex flex-col items-start flex-1 min-w-0 max-w-[360px]">
+        <!-- Barra POWER estilo flama arcade -->
+        <div class="w-full bg-amber-400/90 p-[2px] rounded-lg shadow-[0_3px_8px_rgba(0,0,0,0.65)] hs-power-shell-left">
+          <div class="w-full h-5 sm:h-6 bg-slate-950/85 rounded-md overflow-hidden relative flex items-center">
+            <div id="p1-super-bar"
+              class="h-full bg-gradient-to-r from-red-600 via-orange-500 to-yellow-300 transition-all duration-100"
+              style="width: 0%"></div>
+            <div class="absolute inset-0 flex items-center justify-between px-2.5">
+              <span class="font-arcade text-[10px] sm:text-xs tracking-wider text-yellow-200 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">POWER</span>
+              <span id="p1-super-text" class="font-arcade text-[10px] sm:text-xs text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">0%</span>
+            </div>
+          </div>
+        </div>
+        <!-- Sub-fila con nombre, habilidad y aviso ¡LISTO! -->
+        <div class="flex items-center justify-between w-full mt-1 px-1 gap-1">
+          <div class="flex items-center gap-1.5 min-w-0 bg-slate-950/75 px-2 py-0.5 rounded-full border border-white/20">
             <span id="hud-p1-team-badge"
-              class="hidden px-1.5 py-0.5 rounded-md text-[10px] font-arcade border border-white/60 shadow shrink-0 leading-none">
+              class="hidden px-1.5 py-0.5 rounded text-[9px] font-arcade border border-white/60 shadow shrink-0 leading-none">
               AME
             </span>
             <span id="hud-p1-dot"
-              class="w-3 h-3 rounded-full bg-red-500 ring-2 ring-white inline-block shrink-0"></span>
-            <span id="p1-name-hud" class="font-arcade text-xs sm:text-sm text-white tracking-wide truncate">RAGNAR
-              (J1)</span>
+              class="w-2.5 h-2.5 rounded-full bg-red-500 ring-1 ring-white inline-block shrink-0"></span>
+            <span id="p1-name-hud" class="font-arcade text-[10px] sm:text-xs text-white tracking-wide truncate">RAGNAR (J1)</span>
+            <span class="hidden sm:inline text-slate-400 text-[10px]">•</span>
+            <span id="p1-skill-hud" class="hidden sm:inline text-[10px] font-bold text-amber-300 truncate">🔨 Martillo</span>
           </div>
-          <span id="p1-super-text" class="text-[10px] sm:text-xs font-extrabold text-amber-400 shrink-0">0%</span>
-        </div>
-        <div class="w-full h-3 sm:h-4 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-600 relative">
-          <div id="p1-super-bar"
-            class="h-full bg-gradient-to-r from-orange-500 via-red-500 to-yellow-400 rounded-full transition-all duration-100"
-            style="width: 0%"></div>
-        </div>
-        <div class="flex items-center justify-between w-full mt-1">
-          <span id="p1-skill-hud" class="text-[9px] sm:text-[10px] font-bold text-amber-300/90 truncate">🔨 Martillo de
-            Thor</span>
-          <span id="p1-super-hint" class="hidden text-[10px] sm:text-xs font-arcade text-yellow-300 animate-pulse">
+          <span id="p1-super-hint" class="hidden text-[10px] sm:text-xs font-arcade text-yellow-300 drop-shadow-[0_1px_3px_rgba(0,0,0,1)] animate-pulse shrink-0">
             ¡LISTO! [<span id="hud-p1-super-key">G</span>]
           </span>
         </div>
       </div>
 
-      <!-- MARCADOR CENTRAL, BANNER DE TORNEO Y RELOJ -->
-      <div
-        class="flex flex-col items-center bg-slate-950/90 border-2 border-slate-600/80 rounded-2xl px-3 sm:px-5 py-1.5 sm:py-2 shadow-2xl">
+      <!-- MARCADOR CENTRAL CLÁSICO (BANDERA + TIME + GOLES) -->
+      <div class="flex flex-col items-center shrink-0">
         <div id="hud-tournament-banner"
-          class="hidden text-[9px] sm:text-[10px] font-arcade text-amber-300 tracking-wider uppercase bg-amber-500/15 border border-amber-400/40 px-2.5 py-0.5 rounded-full mb-1">
+          class="hidden text-[8px] sm:text-[10px] font-arcade text-amber-300 tracking-wider uppercase bg-slate-950/85 border border-amber-400/60 px-2.5 py-0.5 rounded-full mb-0.5 max-w-[140px] sm:max-w-none truncate shadow">
           🏆 LIGA MX • CUARTOS
         </div>
-        <div class="flex items-center gap-3 sm:gap-5">
-          <span id="score-p1" class="font-arcade text-2xl sm:text-4xl md:text-5xl text-red-400 drop-shadow">0</span>
+        <div class="flex items-start gap-1.5 sm:gap-3">
+          <!-- Columna P1: Bandera + Gol -->
           <div class="flex flex-col items-center">
-            <span id="match-timer"
-              class="font-arcade text-lg sm:text-2xl md:text-3xl text-amber-400 bg-slate-900 px-2.5 py-0.5 rounded-lg border border-slate-700 shadow-inner">01:00</span>
-            <span id="match-status-badge"
-              class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-emerald-400 mt-0.5">TIEMPO
-              REGULAR</span>
+            <div class="w-10 h-6 sm:w-12 sm:h-8 p-0.5 rounded bg-slate-900/85 border-2 border-amber-300/80 shadow-md flex items-center justify-center text-base sm:text-xl leading-none overflow-hidden">
+              <span id="hud-p1-flag">🇲🇽</span>
+            </div>
+            <span id="score-p1" class="font-arcade text-2xl sm:text-4xl hs-score-num leading-none mt-0.5">0</span>
           </div>
-          <span id="score-p2" class="font-arcade text-2xl sm:text-4xl md:text-5xl text-sky-400 drop-shadow">0</span>
+
+          <!-- Centro: TIME + Reloj -->
+          <div class="flex flex-col items-center bg-slate-950/85 border-2 border-amber-400/75 rounded-xl px-2.5 sm:px-4 py-1 shadow-xl">
+            <span class="font-arcade text-[9px] sm:text-[11px] tracking-widest text-amber-300 leading-none">TIME</span>
+            <span id="match-timer"
+              class="font-arcade text-lg sm:text-2xl md:text-3xl text-white leading-tight drop-shadow-[0_2px_2px_rgba(0,0,0,0.9)]">01:00</span>
+            <span id="match-status-badge"
+              class="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-emerald-300 leading-none mt-0.5">PLAYA COPACABANA</span>
+          </div>
+
+          <!-- Columna P2: Bandera + Gol -->
+          <div class="flex flex-col items-center">
+            <div class="w-10 h-6 sm:w-12 sm:h-8 p-0.5 rounded bg-slate-900/85 border-2 border-amber-300/80 shadow-md flex items-center justify-center text-base sm:text-xl leading-none overflow-hidden">
+              <span id="hud-p2-flag">🇯🇵</span>
+            </div>
+            <span id="score-p2" class="font-arcade text-2xl sm:text-4xl hs-score-num leading-none mt-0.5">0</span>
+          </div>
         </div>
       </div>
 
-      <!-- JUGADOR 2 / CPU INFO & BARRA -->
-      <div
-        class="flex flex-col items-end w-[36%] max-w-[340px] bg-slate-950/75 border border-sky-400/40 rounded-xl p-2 sm:p-2.5 backdrop-blur-sm shadow-lg">
-        <div class="flex items-center justify-between w-full mb-1 gap-1.5">
-          <span id="p2-super-text" class="text-[10px] sm:text-xs font-extrabold text-amber-400 shrink-0">0%</span>
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span id="p2-name-hud" class="font-arcade text-xs sm:text-sm text-white tracking-wide truncate">CAIO SAMBA
-              (CPU)</span>
+      <!-- JUGADOR 2 / CPU: BARRA POWER + NOMBRE -->
+      <div class="flex flex-col items-end flex-1 min-w-0 max-w-[360px]">
+        <!-- Barra POWER invertida -->
+        <div class="w-full bg-amber-400/90 p-[2px] rounded-lg shadow-[0_3px_8px_rgba(0,0,0,0.65)] hs-power-shell-right">
+          <div class="w-full h-5 sm:h-6 bg-slate-950/85 rounded-md overflow-hidden relative flex items-center justify-end">
+            <div id="p2-super-bar"
+              class="h-full bg-gradient-to-l from-red-600 via-orange-500 to-yellow-300 transition-all duration-100"
+              style="width: 0%"></div>
+            <div class="absolute inset-0 flex items-center justify-between px-2.5">
+              <span id="p2-super-text" class="font-arcade text-[10px] sm:text-xs text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">0%</span>
+              <span class="font-arcade text-[10px] sm:text-xs tracking-wider text-yellow-200 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">POWER</span>
+            </div>
+          </div>
+        </div>
+        <!-- Sub-fila con nombre y habilidad -->
+        <div class="flex items-center justify-between w-full mt-1 px-1 gap-1">
+          <span id="p2-super-hint" class="hidden text-[10px] sm:text-xs font-arcade text-yellow-300 drop-shadow-[0_1px_3px_rgba(0,0,0,1)] animate-pulse shrink-0">
+            ¡LISTO! [<span id="hud-p2-super-key">K</span>]
+          </span>
+          <div class="flex items-center gap-1.5 min-w-0 ml-auto bg-slate-950/75 px-2 py-0.5 rounded-full border border-white/20">
+            <span id="p2-skill-hud" class="hidden sm:inline text-[10px] font-bold text-sky-300 truncate">🍌 Banana</span>
+            <span class="hidden sm:inline text-slate-400 text-[10px]">•</span>
+            <span id="p2-name-hud" class="font-arcade text-[10px] sm:text-xs text-white tracking-wide truncate">CAIO SAMBA (CPU)</span>
             <span id="hud-p2-dot"
-              class="w-3 h-3 rounded-full bg-yellow-400 ring-2 ring-blue-500 inline-block shrink-0"></span>
+              class="w-2.5 h-2.5 rounded-full bg-yellow-400 ring-1 ring-blue-500 inline-block shrink-0"></span>
             <span id="hud-p2-team-badge"
-              class="hidden px-1.5 py-0.5 rounded-md text-[10px] font-arcade border border-white/60 shadow shrink-0 leading-none">
+              class="hidden px-1.5 py-0.5 rounded text-[9px] font-arcade border border-white/60 shadow shrink-0 leading-none">
               GDL
             </span>
           </div>
-        </div>
-        <div
-          class="w-full h-3 sm:h-4 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-600 relative flex justify-end">
-          <div id="p2-super-bar"
-            class="h-full bg-gradient-to-l from-sky-500 via-blue-500 to-yellow-300 rounded-full transition-all duration-100"
-            style="width: 0%"></div>
-        </div>
-        <div class="flex items-center justify-between w-full mt-1">
-          <span id="p2-super-hint" class="hidden text-[10px] sm:text-xs font-arcade text-yellow-300 animate-pulse">
-            ¡LISTO! [<span id="hud-p2-super-key">K</span>]
-          </span>
-          <span id="p2-skill-hud" class="text-[9px] sm:text-[10px] font-bold text-sky-300/90 truncate ml-auto">🍌 Banana
-            Clon</span>
         </div>
       </div>
     </div>
 
     <!-- MENÚ DE PAUSA DEDICADO (#pause-modal) -->
     <div id="pause-modal"
-      class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 z-40 overflow-y-auto">
+      class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex justify-center p-2 sm:p-4 z-40 overflow-y-auto mobile-modal-backdrop">
       <div
-        class="max-w-md w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/80 rounded-3xl p-4 sm:p-5 shadow-2xl text-center relative overflow-hidden my-auto">
+        class="max-w-md w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl text-center relative my-auto mobile-modal-card">
         <div
           class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold mb-1">
           <span>⏸️</span> PARTIDO EN PAUSA (ESC / P)
@@ -799,9 +1018,9 @@
 
     <!-- MENÚ DE AJUSTES DE VELOCIDAD Y PARTIDA (#settings-modal) -->
     <div id="settings-modal"
-      class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto">
+      class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex justify-center p-2 sm:p-4 z-50 overflow-y-auto mobile-modal-backdrop">
       <div
-        class="max-w-lg w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-cyan-400/80 rounded-3xl p-4 sm:p-5 shadow-2xl my-auto">
+        class="max-w-lg w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-cyan-400/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl my-auto mobile-modal-card">
         <div class="flex items-center justify-between border-b border-slate-700 pb-2.5 mb-3">
           <div class="flex items-center gap-2.5">
             <span class="text-2xl">⚙️</span>
@@ -884,7 +1103,7 @@
     <!-- MENÚ PRINCIPAL OVERLAY -->
     <!-- MENÚ PRINCIPAL OVERLAY -->
     <div id="menu-modal"
-      class="hidden absolute inset-0 bg-transparent flex items-center justify-center p-2 sm:p-3 z-30 overflow-y-auto">
+      class="hidden absolute inset-0 bg-transparent flex justify-center p-2 sm:p-3 z-30 overflow-y-auto mobile-modal-backdrop">
       <!-- Fondo borroso de la pantalla de inicio -->
       <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden bg-slate-950">
         <img src="fondo-inicio.jpg" alt=""
@@ -892,7 +1111,7 @@
       </div>
 
       <div id="menu-card"
-        class="max-w-2xl w-full bg-transparent border-0 rounded-2xl sm:rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3 text-center relative my-auto transition-colors duration-200">
+        class="max-w-2xl w-full bg-transparent border-0 rounded-2xl sm:rounded-3xl px-2.5 py-2 sm:px-5 sm:py-3 text-center relative my-auto transition-colors duration-200 mobile-modal-card">
 
         <!-- MENÚ EN PASOS: 1) ELEGIR MODO | FLUJO 1P (3 PASOS) | FLUJO 2P -->
         <div id="menu-steps-wrapper">
@@ -903,21 +1122,21 @@
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button id="btn-mode-tournament"
-                class="btn-arcade py-4 px-3 rounded-2xl bg-gradient-to-b from-amber-400 via-yellow-500 to-orange-500 text-slate-950 border-2 border-yellow-200 flex flex-col items-center justify-center gap-1.5 shadow-lg">
+                class="btn-arcade py-2.5 sm:py-4 px-3 rounded-2xl bg-gradient-to-b from-amber-400 via-yellow-500 to-orange-500 text-slate-950 border-2 border-yellow-200 flex flex-col items-center justify-center gap-1 sm:gap-1.5 shadow-lg">
                 <span class="text-3xl">🏆</span>
                 <span class="text-xs sm:text-sm font-arcade leading-tight font-extrabold">MODO TORNEO</span>
                 <span class="text-[10px] font-sans font-semibold text-slate-900/90">Liga MX • CONCACAF • Mundial</span>
               </button>
 
               <button id="btn-pick-1p" type="button"
-                class="btn-arcade py-4 px-3 rounded-2xl bg-gradient-to-b from-red-500 to-orange-600 text-white border-2 border-red-300 flex flex-col items-center justify-center gap-1.5 shadow-lg">
+                class="btn-arcade py-2.5 sm:py-4 px-3 rounded-2xl bg-gradient-to-b from-red-500 to-orange-600 text-white border-2 border-red-300 flex flex-col items-center justify-center gap-1 sm:gap-1.5 shadow-lg">
                 <span class="text-3xl">🤖</span>
                 <span class="text-xs sm:text-sm font-arcade leading-tight">1 JUGADOR</span>
                 <span class="text-[10px] font-sans text-red-100">VS CPU • Amistoso</span>
               </button>
 
               <button id="btn-pick-2p" type="button"
-                class="btn-arcade py-4 px-3 rounded-2xl bg-gradient-to-b from-blue-500 to-indigo-600 text-white border-2 border-sky-300 flex flex-col items-center justify-center gap-1.5 shadow-lg">
+                class="btn-arcade py-2.5 sm:py-4 px-3 rounded-2xl bg-gradient-to-b from-blue-500 to-indigo-600 text-white border-2 border-sky-300 flex flex-col items-center justify-center gap-1 sm:gap-1.5 shadow-lg">
                 <span class="text-3xl">⚔️</span>
                 <span class="text-xs sm:text-sm font-arcade leading-tight">2 JUGADORES</span>
                 <span class="text-[10px] font-sans text-sky-100">Local • Mismo Teclado</span>
@@ -960,7 +1179,7 @@
                 <span class="text-[10px] font-arcade text-amber-300 uppercase">⚽ Elige tu jugador o Aleatorio</span>
                 <span id="solo-selected-char-label" class="text-[10px] font-bold text-slate-300">MATEO AZTECA</span>
               </div>
-              <div id="solo-chars-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+              <div id="solo-chars-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-[42dvh] sm:max-h-none overflow-y-auto pr-0.5"></div>
               <div class="flex justify-end pt-1">
                 <button type="button" id="btn-solo-next-1"
                   class="btn-arcade px-5 py-2 rounded-xl bg-gradient-to-r from-red-400 to-orange-500 text-slate-950 font-bold text-xs border border-yellow-200">
@@ -1013,7 +1232,7 @@
                 <span id="solo-selected-map-label" class="text-[10px] font-bold text-amber-300">🇧🇷 PLAYA
                   COPACABANA</span>
               </div>
-              <div id="solo-maps-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-44 overflow-y-auto pr-0.5">
+              <div id="solo-maps-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-[38dvh] sm:max-h-44 overflow-y-auto pr-0.5">
               </div>
               <div class="flex items-center justify-between gap-2 pt-1">
                 <button type="button" id="btn-solo-back-3"
@@ -1064,7 +1283,7 @@
                 <span class="text-[10px] font-arcade text-red-400 uppercase">🔴 Jugador 1: Elige tu personaje</span>
                 <span id="duo-p1-label" class="text-[10px] font-bold text-slate-300">MATEO AZTECA</span>
               </div>
-              <div id="duo-p1-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+              <div id="duo-p1-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-[42dvh] sm:max-h-none overflow-y-auto pr-0.5"></div>
               <div class="flex justify-end pt-1">
                 <button type="button" id="btn-duo-next-1"
                   class="btn-arcade px-5 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-red-600 text-black font-bold text-xs border border-sky-200">
@@ -1079,7 +1298,7 @@
                 <span class="text-[10px] font-arcade text-sky-400 uppercase">🔵 Jugador 2: Elige tu personaje</span>
                 <span id="duo-p2-label" class="text-[10px] font-bold text-slate-300">KENJI TAKAHASHI</span>
               </div>
-              <div id="duo-p2-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+              <div id="duo-p2-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-[42dvh] sm:max-h-none overflow-y-auto pr-0.5"></div>
               <div class="flex items-center justify-between pt-1">
                 <button type="button" id="btn-duo-back-2"
                   class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-arcade text-xs border border-slate-500 transition">
@@ -1098,7 +1317,7 @@
                 <span class="text-[10px] font-arcade text-emerald-400 uppercase">🌍 Elige el estadio o Aleatorio</span>
                 <span id="duo-map-label" class="text-[10px] font-bold text-amber-300">🇧🇷 PLAYA COPACABANA</span>
               </div>
-              <div id="duo-maps-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-44 overflow-y-auto pr-0.5">
+              <div id="duo-maps-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-[38dvh] sm:max-h-44 overflow-y-auto pr-0.5">
               </div>
               <div class="flex items-center justify-between gap-2 pt-1">
                 <button type="button" id="btn-duo-back-3"
@@ -1367,8 +1586,8 @@
               const p2Box = document.getElementById('menu-p2-box');
               if (card) {
                 card.className = hasBg
-                  ? 'max-w-2xl w-full bg-gradient-to-b from-slate-800/95 to-slate-900/95 border-2 border-slate-600 rounded-2xl sm:rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-2xl text-center relative my-auto transition-colors duration-200'
-                  : 'max-w-2xl w-full bg-transparent border-0 rounded-2xl sm:rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3 text-center relative my-auto transition-colors duration-200';
+                  ? 'max-w-2xl w-full bg-gradient-to-b from-slate-800/95 to-slate-900/95 border-2 border-slate-600 rounded-2xl sm:rounded-3xl px-2.5 py-2 sm:px-5 sm:py-3 shadow-2xl text-center relative my-auto transition-colors duration-200 mobile-modal-card'
+                  : 'max-w-2xl w-full bg-transparent border-0 rounded-2xl sm:rounded-3xl px-2.5 py-2 sm:px-5 sm:py-3 text-center relative my-auto transition-colors duration-200 mobile-modal-card';
               }
               if (ctrlBox) {
                 ctrlBox.className = hasBg
@@ -1496,7 +1715,7 @@
         </div>
 
         <!-- Resumen Dinámico de Controles -->
-        <div id="menu-controls-box" class="bg-transparent rounded-xl p-2 border border-white/15 transition-colors duration-200">
+        <div id="menu-controls-box" class="hidden sm:block bg-transparent rounded-xl p-2 border border-white/15 transition-colors duration-200">
           <div class="flex items-center justify-between gap-1.5 mb-1">
             <span class="text-[10px] font-arcade text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] tracking-wider">⌨️ CONTROLES</span>
           </div>
@@ -1524,9 +1743,9 @@
 
     <!-- NUEVO MODAL 1: SELECTOR DE TORNEO EN 3 PASOS (#tournament-select-modal) -->
     <div id="tournament-select-modal"
-      class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-2 sm:p-3 z-50 overflow-y-auto">
+      class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex justify-center p-2 sm:p-3 z-50 overflow-y-auto mobile-modal-backdrop">
       <div
-        class="max-w-4xl w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/80 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-2xl my-auto flex flex-col max-h-full">
+        class="max-w-4xl w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/80 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-2xl my-auto flex flex-col mobile-modal-card">
 
         <!-- Encabezado -->
         <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3 shrink-0">
@@ -1565,7 +1784,7 @@
             <span id="tourn-selected-char-label" class="text-[10px] font-bold text-slate-300">MATEO AZTECA</span>
           </div>
 
-          <div id="tourn-chars-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+          <div id="tourn-chars-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-[42dvh] sm:max-h-none overflow-y-auto pr-0.5"></div>
 
           <div class="w-full flex justify-end border-t border-slate-700/80 pt-3">
             <button type="button" id="tourn-next-1"
@@ -1586,7 +1805,7 @@
 
         <!-- PASO 2: ELEGIR CAMPEONATO Y ROPA (EQUIPO) -->
         <div id="tourn-step-2" class="hidden flex-col min-h-0">
-          <div class="grid grid-cols-3 gap-2 mb-2.5 shrink-0" id="tournament-tabs-container">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2 mb-2.5 shrink-0" id="tournament-tabs-container">
             <button type="button" data-torneo-id="1"
               class="torneo-tab-btn p-2 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-left transition flex items-center gap-2">
               <span class="text-xl sm:text-2xl">MX</span>
@@ -1620,7 +1839,7 @@
               (AME)</span>
           </div>
           <div id="tournament-teams-grid"
-            class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mb-3 overflow-y-auto overflow-x-hidden p-1">
+            class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mb-3 max-h-[38dvh] sm:max-h-[46dvh] overflow-y-auto overflow-x-hidden p-1">
           </div>
 
           <div class="flex items-center justify-between border-t border-slate-700/80 pt-3 shrink-0">
@@ -1840,9 +2059,9 @@
 
     <!-- NUEVO MODAL 2: ÁRBOL / BRACKET VISUAL DEL TORNEO (#bracket-modal) -->
     <div id="bracket-modal"
-      class="hidden absolute inset-0 bg-slate-950/94 backdrop-blur-md flex items-center justify-center p-2 sm:p-3 z-50 overflow-y-auto">
+      class="hidden absolute inset-0 bg-slate-950/94 backdrop-blur-md flex justify-center p-2 sm:p-3 z-50 overflow-y-auto mobile-modal-backdrop">
       <div
-        class="max-w-5xl w-full bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400/80 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-2xl my-auto flex flex-col max-h-full">
+        class="max-w-5xl w-full bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400/80 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-2xl my-auto flex flex-col mobile-modal-card">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2 mb-2.5 shrink-0">
           <div class="flex items-center gap-2.5 text-left">
             <span id="bracket-torneo-icon" class="text-2xl sm:text-3xl">🏆</span>
@@ -1890,9 +2109,9 @@
 
     <!-- NUEVO MODAL 3: CELEBRACIÓN DE CAMPEÓN DEL TORNEO (#trophy-modal) -->
     <div id="trophy-modal"
-      class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4 z-50 overflow-y-auto">
+      class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex justify-center p-3 sm:p-4 z-50 overflow-y-auto mobile-modal-backdrop">
       <div
-        class="max-w-md w-full bg-gradient-to-b from-amber-950/80 via-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl p-5 sm:p-6 text-center shadow-2xl relative overflow-hidden my-auto">
+        class="max-w-md w-full bg-gradient-to-b from-amber-950/80 via-slate-900 to-slate-950 border-2 border-amber-400 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-center shadow-2xl relative my-auto mobile-modal-card">
         <div
           class="absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-56 bg-amber-400/20 rounded-full blur-3xl pointer-events-none">
         </div>
@@ -1926,9 +2145,9 @@
 
     <!-- MODAL DEL MAPA MUNDIAL PARA SELECCIONAR ESTADIO / PAÍS -->
     <div id="world-map-modal"
-      class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-2 sm:p-3 z-50 overflow-y-auto">
+      class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md flex justify-center p-2 sm:p-3 z-50 overflow-y-auto mobile-modal-backdrop">
       <div
-        class="max-w-4xl w-full bg-slate-900/95 border-2 border-emerald-400/80 rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xl my-auto flex flex-col max-h-full">
+        class="max-w-4xl w-full bg-slate-900/95 border-2 border-emerald-400/80 rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xl my-auto flex flex-col mobile-modal-card">
         <div class="flex items-center justify-between border-b border-slate-700/80 pb-2 mb-2 shrink-0">
           <div class="flex items-center gap-2">
             <span class="text-xl sm:text-2xl">🌍</span>
@@ -1949,7 +2168,7 @@
           <div id="map-pins-container" class="absolute inset-0"></div>
         </div>
 
-        <div id="stadium-cards-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2 mb-2 shrink-0"></div>
+        <div id="stadium-cards-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2 mb-2 max-h-[30dvh] sm:max-h-none overflow-y-auto shrink-0"></div>
 
         <div
           class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1.5 border-t border-slate-800 shrink-0">
@@ -1967,9 +2186,9 @@
 
     <!-- MODAL CONFIGURADOR INTERACTIVO DE TECLAS (J1 Y J2) -->
     <div id="keys-modal"
-      class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto">
+      class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex justify-center p-2 sm:p-4 z-50 overflow-y-auto mobile-modal-backdrop">
       <div
-        class="max-w-2xl w-full bg-slate-900 border-2 border-amber-400/80 rounded-3xl p-3.5 sm:p-5 shadow-2xl my-auto">
+        class="max-w-2xl w-full bg-slate-900 border-2 border-amber-400/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl my-auto mobile-modal-card">
         <div class="flex items-center justify-between border-b border-slate-700 pb-2.5 mb-2.5">
           <div class="flex items-center gap-2.5">
             <span class="text-2xl">⌨️</span>
@@ -1998,27 +2217,27 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-medium">◀ Mover Izquierda</span>
                 <button data-player="p1" data-action="left"
-                  class="key-slot-btn min-w-[110px] px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
+                  class="key-slot-btn min-w-[88px] sm:min-w-[110px] px-2 sm:px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-medium">▶ Mover Derecha</span>
                 <button data-player="p1" data-action="right"
-                  class="key-slot-btn min-w-[110px] px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
+                  class="key-slot-btn min-w-[88px] sm:min-w-[110px] px-2 sm:px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-medium">⬆️ Saltar</span>
                 <button data-player="p1" data-action="jump"
-                  class="key-slot-btn min-w-[110px] px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
+                  class="key-slot-btn min-w-[88px] sm:min-w-[110px] px-2 sm:px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-medium">👟 Patear / Volea</span>
                 <button data-player="p1" data-action="kick"
-                  class="key-slot-btn min-w-[110px] px-3 py-1 rounded-xl bg-slate-800 border border-emerald-500/50 text-xs font-arcade text-emerald-300"></button>
+                  class="key-slot-btn min-w-[88px] sm:min-w-[110px] px-2 sm:px-3 py-1 rounded-xl bg-slate-800 border border-emerald-500/50 text-xs font-arcade text-emerald-300"></button>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-amber-300 font-bold">🔥 Habilidad Única</span>
                 <button data-player="p1" data-action="super"
-                  class="key-slot-btn min-w-[110px] px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/60 text-xs font-arcade text-amber-300"></button>
+                  class="key-slot-btn min-w-[88px] sm:min-w-[110px] px-2 sm:px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/60 text-xs font-arcade text-amber-300"></button>
               </div>
             </div>
           </div>
@@ -2032,27 +2251,27 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-medium">◀ Mover Izquierda</span>
                 <button data-player="p2" data-action="left"
-                  class="key-slot-btn min-w-[110px] px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
+                  class="key-slot-btn min-w-[88px] sm:min-w-[110px] px-2 sm:px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-medium">▶ Mover Derecha</span>
                 <button data-player="p2" data-action="right"
-                  class="key-slot-btn min-w-[110px] px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
+                  class="key-slot-btn min-w-[88px] sm:min-w-[110px] px-2 sm:px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-medium">⬆️ Saltar</span>
                 <button data-player="p2" data-action="jump"
-                  class="key-slot-btn min-w-[110px] px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
+                  class="key-slot-btn min-w-[88px] sm:min-w-[110px] px-2 sm:px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-arcade text-white"></button>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-medium">👟 Patear / Volea</span>
                 <button data-player="p2" data-action="kick"
-                  class="key-slot-btn min-w-[110px] px-3 py-1 rounded-xl bg-slate-800 border border-emerald-500/50 text-xs font-arcade text-emerald-300"></button>
+                  class="key-slot-btn min-w-[88px] sm:min-w-[110px] px-2 sm:px-3 py-1 rounded-xl bg-slate-800 border border-emerald-500/50 text-xs font-arcade text-emerald-300"></button>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-amber-300 font-bold">⚡ Habilidad Única</span>
                 <button data-player="p2" data-action="super"
-                  class="key-slot-btn min-w-[110px] px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/60 text-xs font-arcade text-amber-300"></button>
+                  class="key-slot-btn min-w-[88px] sm:min-w-[110px] px-2 sm:px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/60 text-xs font-arcade text-amber-300"></button>
               </div>
             </div>
           </div>
@@ -2073,9 +2292,9 @@
 
     <!-- MODAL DE GUÍA Y HABILIDADES ÚNICAS DE LOS 6 PERSONAJES -->
     <div id="help-modal"
-      class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 z-50 overflow-y-auto">
+      class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex justify-center p-2.5 sm:p-3 z-50 overflow-y-auto mobile-modal-backdrop">
       <div
-        class="max-w-lg w-full bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-4 sm:p-5 text-left shadow-2xl my-auto">
+        class="max-w-lg w-full bg-slate-900 border-2 border-amber-400/70 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 text-left shadow-2xl my-auto mobile-modal-card">
         <div class="flex items-center justify-between mb-2.5 border-b border-slate-700 pb-2">
           <h3 class="font-arcade text-base sm:text-lg text-amber-400">🔥 CAMPEONES Y HABILIDADES ÚNICAS</h3>
           <button id="btn-close-help"
@@ -2122,9 +2341,9 @@
 
     <!-- MODAL DE FIN DE PARTIDO (VICTORIA / REVANCHA / AVANCE TORNEO) -->
     <div id="gameover-modal"
-      class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 z-40">
+      class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex justify-center p-3 sm:p-4 z-40 overflow-y-auto mobile-modal-backdrop">
       <div
-        class="max-w-md w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/80 rounded-3xl p-6 text-center shadow-2xl my-auto">
+        class="max-w-md w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/80 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-center shadow-2xl my-auto mobile-modal-card">
         <div id="gameover-icon" class="text-4xl mb-2">🏆</div>
         <h3 id="winner-title" class="font-arcade text-2xl sm:text-3xl text-amber-400 mb-1">¡FINAL DEL PARTIDO!</h3>
         <p id="winner-subtitle" class="text-xs sm:text-sm text-slate-300 mb-4">¡Qué partidazo se vivió en la gira
@@ -2158,9 +2377,9 @@
 
     <!-- MODAL OBLIGATORIO: NOMBRE DE USUARIO PARA CADA PARTIDA -->
     <div id="username-modal"
-      class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 z-[60] overflow-y-auto">
+      class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex justify-center p-2.5 sm:p-3 z-[60] overflow-y-auto mobile-modal-backdrop">
       <form id="username-form" autocomplete="off" novalidate
-        class="max-w-md w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/80 rounded-3xl p-4 sm:p-5 shadow-2xl text-center my-auto">
+        class="max-w-md w-full bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl text-center my-auto mobile-modal-card">
         <div class="text-3xl mb-1">👤</div>
         <h3 class="font-arcade text-xl sm:text-2xl text-white mb-0.5">
           ¿QUIÉN <span class="text-amber-400">JUEGA</span>?
@@ -2206,9 +2425,9 @@
 
     <!-- MODAL DE RANKING MUNDIAL (CONECTADO A TIDB CLOUD) -->
     <div id="ranking-modal"
-      class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 z-50 overflow-y-auto">
+      class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-md flex justify-center p-2.5 sm:p-3 z-50 overflow-y-auto mobile-modal-backdrop">
       <div
-        class="max-w-2xl w-full bg-slate-900 border-2 border-amber-400/80 rounded-3xl p-4 sm:p-5 text-left shadow-2xl my-auto">
+        class="max-w-2xl w-full bg-slate-900 border-2 border-amber-400/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 text-left shadow-2xl my-auto mobile-modal-card">
         <div class="flex items-center justify-between mb-3 border-b border-slate-700 pb-2">
           <div>
             <h3 id="ranking-modal-title" class="font-arcade text-base sm:text-xl text-amber-400">🏆 RANKING MUNDIAL (TOP
@@ -2258,7 +2477,7 @@
         </div>
 
         <!-- TABLA DINÁMICA -->
-        <div class="overflow-x-auto max-h-72 overflow-y-auto bg-slate-950/90 rounded-2xl border border-slate-800 mb-3">
+        <div class="overflow-x-auto max-h-[45dvh] sm:max-h-72 overflow-y-auto bg-slate-950/90 rounded-2xl border border-slate-800 mb-3">
           <table class="w-full text-left text-xs">
             <thead id="ranking-table-head"
               class="bg-slate-800/90 text-amber-300 font-arcade text-[10px] uppercase sticky top-0">
@@ -2284,42 +2503,53 @@
     </div>
   </main>
 
-  <!-- CONTROLES TÁCTILES EN PANTALLA -->
+  <!-- CONTROLES TÁCTILES SEMITRANSPARENTES SOBRE EL JUEGO (ESTILO HEAD SOCCER) -->
   <footer id="touch-controls-bar"
-    class="hidden w-full max-w-[1120px] flex items-center justify-between gap-2 px-2 py-1.5 bg-slate-900/85 border border-slate-700/80 rounded-2xl backdrop-blur-md z-20 shrink-0">
+    class="hidden w-full flex items-end justify-between gap-2 px-2 sm:px-5 py-1 z-20 shrink-0">
+    <!-- Flechas direccionales semitransparentes L / R -->
     <div class="flex items-center gap-2 sm:gap-3">
       <button data-action="left"
-        class="touch-btn w-14 h-12 sm:w-16 sm:h-14 rounded-2xl bg-slate-800 border-2 border-slate-500 text-white font-arcade flex flex-col items-center justify-center active:bg-slate-700">
-        <span class="text-lg leading-none">◀</span>
-        <span id="touch-badge-left" class="text-[9px] text-slate-400 mt-0.5">A</span>
+        class="touch-btn hs-arrow-btn w-20 h-16 sm:w-24 sm:h-[72px] flex items-center justify-center">
+        <svg viewBox="0 0 110 74" class="w-full h-full overflow-visible">
+          <polygon points="6,37 46,6 46,21 104,21 104,53 46,53 46,68"
+            fill="rgba(255, 240, 200, 0.32)" stroke="rgba(250, 204, 21, 0.9)" stroke-width="4" stroke-linejoin="round" />
+        </svg>
+        <span class="absolute font-arcade text-base sm:text-xl hs-arcade-stroke pl-3">L</span>
+        <span id="touch-badge-left" class="sr-only">A</span>
       </button>
       <button data-action="right"
-        class="touch-btn w-14 h-12 sm:w-16 sm:h-14 rounded-2xl bg-slate-800 border-2 border-slate-500 text-white font-arcade flex flex-col items-center justify-center active:bg-slate-700">
-        <span class="text-lg leading-none">▶</span>
-        <span id="touch-badge-right" class="text-[9px] text-slate-400 mt-0.5">D</span>
+        class="touch-btn hs-arrow-btn w-20 h-16 sm:w-24 sm:h-[72px] flex items-center justify-center">
+        <svg viewBox="0 0 110 74" class="w-full h-full overflow-visible">
+          <polygon points="104,37 64,6 64,21 6,21 6,53 64,53 64,68"
+            fill="rgba(255, 240, 200, 0.32)" stroke="rgba(250, 204, 21, 0.9)" stroke-width="4" stroke-linejoin="round" />
+        </svg>
+        <span class="absolute font-arcade text-base sm:text-xl hs-arcade-stroke pr-3">R</span>
+        <span id="touch-badge-right" class="sr-only">D</span>
       </button>
     </div>
 
-    <div class="hidden md:flex flex-col items-center text-center px-2">
-      <span class="text-[11px] font-arcade text-slate-400 tracking-wider">GAMEPAD VIRTUAL & TECLADO</span>
-      <span class="text-[10px] text-slate-500">Multitáctil • 6 Habilidades Especiales</span>
-    </div>
-
-    <div class="flex items-center gap-2 sm:gap-3">
+    <!-- Botones inclinados POWER / KICK / JUMP semitransparentes -->
+    <div class="flex items-center gap-2 sm:gap-3.5 pr-1 sm:pr-2">
       <button data-action="super" id="touch-super-btn"
-        class="touch-btn px-3 sm:px-4 h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-amber-500 to-red-600 border-2 border-yellow-300 text-white font-arcade text-xs sm:text-sm flex flex-col items-center justify-center opacity-60">
-        <span class="text-base leading-none">🔥</span>
-        <span class="text-[10px] leading-tight">HABILIDAD (<span id="touch-badge-super">G</span>)</span>
+        class="touch-btn hs-action-btn hs-power-btn px-4 sm:px-7 h-15 sm:h-[68px] rounded-xl font-arcade flex flex-col items-center justify-center opacity-75">
+        <span class="hs-btn-inner flex flex-col items-center justify-center leading-none">
+          <span class="hs-action-main text-sm sm:text-lg tracking-wider hs-arcade-stroke">POWER</span>
+          <span class="text-[9px] sm:text-[10px] font-bold text-amber-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] mt-0.5">HABILIDAD<span class="pc-key-hint"> (<span id="touch-badge-super">G</span>)</span></span>
+        </span>
       </button>
       <button data-action="kick"
-        class="touch-btn px-3.5 sm:px-5 h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-emerald-500 to-green-700 border-2 border-emerald-300 text-white font-arcade text-xs sm:text-sm flex flex-col items-center justify-center">
-        <span class="text-base leading-none">👟</span>
-        <span class="text-[10px] leading-tight">PATEAR (<span id="touch-badge-kick">F</span>)</span>
+        class="touch-btn hs-action-btn px-5 sm:px-8 h-15 sm:h-[68px] rounded-xl font-arcade flex flex-col items-center justify-center">
+        <span class="hs-btn-inner flex flex-col items-center justify-center leading-none">
+          <span class="hs-action-main text-sm sm:text-lg tracking-wider hs-arcade-stroke">KICK</span>
+          <span class="text-[9px] sm:text-[10px] font-bold text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] mt-0.5">PATEAR<span class="pc-key-hint"> (<span id="touch-badge-kick">F</span>)</span></span>
+        </span>
       </button>
       <button data-action="jump"
-        class="touch-btn px-3.5 sm:px-5 h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-sky-500 to-blue-700 border-2 border-sky-300 text-white font-arcade text-xs sm:text-sm flex flex-col items-center justify-center">
-        <span class="text-base leading-none">⬆️</span>
-        <span class="text-[10px] leading-tight">SALTAR (<span id="touch-badge-jump">W</span>)</span>
+        class="touch-btn hs-action-btn px-5 sm:px-8 h-15 sm:h-[68px] rounded-xl font-arcade flex flex-col items-center justify-center">
+        <span class="hs-btn-inner flex flex-col items-center justify-center leading-none">
+          <span class="hs-action-main text-sm sm:text-lg tracking-wider hs-arcade-stroke">JUMP</span>
+          <span class="text-[9px] sm:text-[10px] font-bold text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] mt-0.5">SALTAR<span class="pc-key-hint"> (<span id="touch-badge-jump">W</span>)</span></span>
+        </span>
       </button>
     </div>
   </footer>
@@ -4591,6 +4821,7 @@
         this.trailColors = ['#facc15', '#ef4444', '#ffffff'];
         this.meteorTimer = 0;
         this.hitCooldown = 0;
+        this.stuckTimer = 0;
         decoyBalls.length = 0;
       }
 
@@ -4706,6 +4937,24 @@
             this.vx = -this.vx * 0.35;
             rightNet.triggerImpact(this.y, 16);
           }
+        }
+
+        // Si el balón se queda prácticamente quieto/atascado en el partido, moverlo suavemente hacia el centro de la cancha
+        const speedNow = Math.hypot(this.vx, this.vy);
+        const distFromCenterX = (W / 2) - this.x;
+        const nearGround = this.y + this.radius >= GROUND_Y - 2;
+        if (typeof gameState !== 'undefined' && gameState.phase === 'playing' && speedNow < 0.45 && nearGround && Math.abs(distFromCenterX) > 25) {
+          this.stuckTimer += step;
+          if (this.stuckTimer >= 65) {
+            const dirToCenter = Math.sign(distFromCenterX);
+            this.vx = dirToCenter * 4.4;
+            this.vy = -3.2;
+            this.spin = dirToCenter * 0.14;
+            this.stuckTimer = 0;
+            spawnParticles(this.x, this.y, 8, ['#facc15', '#ffffff'], 4, 4, 0.08);
+          }
+        } else {
+          this.stuckTimer = 0;
         }
       }
 
@@ -4890,6 +5139,16 @@
     /********************************************************************
          * 7. DIBUJADO DE LOS 10 ESTADIOS DEL MUNDO Y PORTERÍAS
          ********************************************************************/
+    function traceQuadPoly(ctx, x0, y0, cx, cy, x1, y1, steps = 20) {
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const inv = 1 - t;
+        const px = inv * inv * x0 + 2 * inv * t * cx + t * t * x1;
+        const py = inv * inv * y0 + 2 * inv * t * cy + t * t * y1;
+        ctx.lineTo(px, py);
+      }
+    }
+
     function drawPalmTree(ctx, baseX, baseY, scale = 1, flip = 1) {
       ctx.save();
       ctx.translate(baseX, baseY);
@@ -4900,9 +5159,9 @@
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(-14, 0);
-      ctx.quadraticCurveTo(-8, -95, 24, -185);
+      traceQuadPoly(ctx, -14, 0, -8, -95, 24, -185, 16);
       ctx.lineTo(38, -185);
-      ctx.quadraticCurveTo(12, -90, 14, 0);
+      traceQuadPoly(ctx, 38, -185, 12, -90, 14, 0, 16);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -4923,8 +5182,8 @@
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(f.len * 0.5, -26, f.len, 8);
-        ctx.quadraticCurveTo(f.len * 0.5, 6, 0, 0);
+        traceQuadPoly(ctx, 0, 0, f.len * 0.5, -26, f.len, 8, 14);
+        traceQuadPoly(ctx, f.len, 8, f.len * 0.5, 6, 0, 0, 14);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -4933,11 +5192,685 @@
       ctx.restore();
     }
 
+    const stadiumStaticCache = {};
+
+    function getStadiumStaticCanvas(st) {
+      if (stadiumStaticCache[st.id]) return stadiumStaticCache[st.id];
+
+      const off = document.createElement('canvas');
+      off.width = W;
+      off.height = H;
+      const sctx = off.getContext('2d');
+
+      const drawStaticFloodlights = (beamColor = 'rgba(255, 250, 220, 0.09)') => {
+        sctx.save();
+        [155, W - 155].forEach((tx, idx) => {
+          sctx.fillStyle = '#1e293b';
+          sctx.fillRect(tx - 6, 95, 12, 260);
+          sctx.fillStyle = '#334155';
+          sctx.fillRect(tx - 24, 84, 48, 20);
+          sctx.fillStyle = '#fef9c3';
+          for (let f = -16; f <= 16; f += 10) {
+            sctx.beginPath();
+            sctx.arc(tx + f, 94, 3.2, 0, Math.PI * 2);
+            sctx.fill();
+          }
+          sctx.fillStyle = beamColor;
+          sctx.beginPath();
+          sctx.moveTo(tx - 20, 102);
+          sctx.lineTo(tx + 20, 102);
+          sctx.lineTo(idx === 0 ? W * 0.58 : W * 0.42, 430);
+          sctx.lineTo(idx === 0 ? 40 : W - 40, 430);
+          sctx.closePath();
+          sctx.fill();
+        });
+        sctx.restore();
+      };
+
+      const drawPerspectiveField = (colA, colB, accentMode = 'grass') => {
+        const topY = 396;
+        const botY = H;
+        const stripes = 12;
+
+        sctx.fillStyle = colA;
+        sctx.fillRect(0, topY, W, botY - topY);
+
+        for (let i = 0; i < stripes; i++) {
+          if (i % 2 === 1) continue;
+          const t1 = i / stripes;
+          const t2 = (i + 1) / stripes;
+          const topX1 = 60 + t1 * (W - 120);
+          const topX2 = 60 + t2 * (W - 120);
+          const botX1 = -120 + t1 * (W + 240);
+          const botX2 = -120 + t2 * (W + 240);
+
+          sctx.fillStyle = colB;
+          sctx.beginPath();
+          sctx.moveTo(topX1, topY);
+          sctx.lineTo(topX2, topY);
+          sctx.lineTo(botX2, botY);
+          sctx.lineTo(botX1, botY);
+          sctx.closePath();
+          sctx.fill();
+        }
+
+        if (accentMode === 'sand') {
+          sctx.fillStyle = 'rgba(255, 237, 213, 0.16)';
+          for (let i = 0; i < 45; i++) {
+            const rx = (i * 173) % W;
+            const ry = topY + 18 + ((i * 59) % (H - topY - 30));
+            sctx.beginPath();
+            sctx.ellipse(rx, ry, 18 + (i % 3) * 10, 2.5, 0, 0, Math.PI * 2);
+            sctx.fill();
+          }
+        } else if (accentMode === 'ice') {
+          sctx.save();
+          sctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          sctx.lineWidth = 18;
+          for (let x = 80; x < W; x += 260) {
+            sctx.beginPath();
+            sctx.moveTo(x, topY);
+            sctx.lineTo(x - 140, botY);
+            sctx.stroke();
+          }
+          sctx.restore();
+        } else if (accentMode === 'urban') {
+          sctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+          for (let y = topY + 25; y < botY; y += 36) {
+            sctx.fillRect(0, y, W, 2);
+          }
+        }
+
+        const depthGrad = sctx.createLinearGradient(0, topY, 0, botY);
+        depthGrad.addColorStop(0, 'rgba(0, 0, 0, 0.32)');
+        depthGrad.addColorStop(0.12, 'rgba(0, 0, 0, 0.04)');
+        depthGrad.addColorStop(0.85, 'rgba(0, 0, 0, 0)');
+        depthGrad.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+        sctx.fillStyle = depthGrad;
+        sctx.fillRect(0, topY, W, botY - topY);
+      };
+
+      // ================= 1. FONDOS Y MONUMENTOS ESTÁTICOS POR ESTADIO =================
+      if (st.id === 'brazil') {
+        const skyGrad = sctx.createLinearGradient(0, 0, 0, 360);
+        skyGrad.addColorStop(0, '#0284c7');
+        skyGrad.addColorStop(0.55, '#38bdf8');
+        skyGrad.addColorStop(1, '#fef08a');
+        sctx.fillStyle = skyGrad;
+        sctx.fillRect(0, 0, W, 360);
+
+        const sunGlow = sctx.createRadialGradient(W * 0.78, 92, 12, W * 0.78, 92, 110);
+        sunGlow.addColorStop(0, '#fef9c3');
+        sunGlow.addColorStop(0.4, 'rgba(250, 204, 21, 0.65)');
+        sunGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        sctx.fillStyle = sunGlow;
+        sctx.beginPath();
+        sctx.arc(W * 0.78, 92, 110, 0, Math.PI * 2);
+        sctx.fill();
+
+        // Montaña Pan de Azúcar (dos cumbres suaves convexas)
+        sctx.fillStyle = '#0f766e';
+        sctx.beginPath();
+        sctx.moveTo(460, 240);
+        traceQuadPoly(sctx, 460, 240, 545, 115, 635, 240, 24);
+        sctx.closePath();
+        sctx.fill();
+
+        sctx.fillStyle = '#115e59';
+        sctx.beginPath();
+        sctx.moveTo(595, 240);
+        traceQuadPoly(sctx, 595, 240, 680, 130, 770, 240, 24);
+        sctx.closePath();
+        sctx.fill();
+
+        // Mar turquesa base
+        const seaGrad = sctx.createLinearGradient(0, 218, 0, 315);
+        seaGrad.addColorStop(0, '#0369a1');
+        seaGrad.addColorStop(1, '#06b6d4');
+        sctx.fillStyle = seaGrad;
+        sctx.fillRect(0, 218, W, 98);
+
+        // Duna de arena y espuma en la orilla
+        sctx.fillStyle = '#fef3c7';
+        sctx.fillRect(0, 298, W, 10);
+        sctx.fillStyle = '#f59e0b';
+        sctx.beginPath();
+        sctx.moveTo(0, 306);
+        traceQuadPoly(sctx, 0, 306, 320, 286, 640, 306, 20);
+        traceQuadPoly(sctx, 640, 306, 960, 286, W, 306, 20);
+        sctx.lineTo(W, 365);
+        sctx.lineTo(0, 365);
+        sctx.closePath();
+        sctx.fill();
+
+        // Sombrillas de playa
+        [
+          { x: 420, c1: '#ef4444', c2: '#ffffff' },
+          { x: 860, c1: '#22c55e', c2: '#facc15' }
+        ].forEach(u => {
+          sctx.strokeStyle = '#78350f';
+          sctx.lineWidth = 4;
+          sctx.beginPath();
+          sctx.moveTo(u.x, 355);
+          sctx.lineTo(u.x, 295);
+          sctx.stroke();
+          sctx.fillStyle = u.c1;
+          sctx.beginPath();
+          sctx.arc(u.x, 298, 34, Math.PI, 0);
+          sctx.fill();
+          sctx.fillStyle = u.c2;
+          sctx.beginPath();
+          sctx.moveTo(u.x, 264);
+          sctx.lineTo(u.x - 14, 298);
+          sctx.lineTo(u.x + 14, 298);
+          sctx.closePath();
+          sctx.fill();
+        });
+
+        drawPerspectiveField('#d97706', '#c2690a', 'sand');
+
+      } else if (st.id === 'mexico') {
+        const skyGrad = sctx.createLinearGradient(0, 0, 0, 360);
+        skyGrad.addColorStop(0, '#3b0764');
+        skyGrad.addColorStop(0.45, '#be123c');
+        skyGrad.addColorStop(0.85, '#f97316');
+        skyGrad.addColorStop(1, '#fde047');
+        sctx.fillStyle = skyGrad;
+        sctx.fillRect(0, 0, W, 360);
+
+        sctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+        sctx.beginPath();
+        sctx.arc(W / 2, 235, 95, 0, Math.PI * 2);
+        sctx.fill();
+
+        sctx.fillStyle = '#4c1d95';
+        sctx.beginPath();
+        sctx.moveTo(0, 356);
+        sctx.lineTo(220, 185);
+        sctx.lineTo(430, 356);
+        sctx.moveTo(860, 356);
+        sctx.lineTo(1080, 175);
+        sctx.lineTo(W, 356);
+        sctx.fill();
+
+        sctx.fillStyle = '#fed7aa';
+        sctx.beginPath();
+        sctx.moveTo(220, 185); sctx.lineTo(188, 218); sctx.lineTo(252, 218); sctx.closePath();
+        sctx.moveTo(1080, 175); sctx.lineTo(1045, 210); sctx.lineTo(1112, 210); sctx.closePath();
+        sctx.fill();
+
+        for (let step = 0; step < 6; step++) {
+          const sw = 330 - step * 46;
+          const sh = 24;
+          const sx = W / 2 - sw / 2;
+          const sy = 356 - (step + 1) * sh;
+          sctx.fillStyle = step % 2 === 0 ? '#92400e' : '#78350f';
+          sctx.fillRect(sx, sy, sw, sh);
+          sctx.strokeStyle = '#fbbf24';
+          sctx.lineWidth = 1.5;
+          sctx.strokeRect(sx, sy, sw, sh);
+        }
+        sctx.fillStyle = '#78350f';
+        sctx.fillRect(W / 2 - 42, 180, 84, 34);
+        sctx.fillStyle = '#451a03';
+        sctx.fillRect(W / 2 - 14, 194, 28, 20);
+        sctx.fillStyle = '#b45309';
+        sctx.beginPath();
+        sctx.moveTo(W / 2 - 22, 212);
+        sctx.lineTo(W / 2 + 22, 212);
+        sctx.lineTo(W / 2 + 44, 356);
+        sctx.lineTo(W / 2 - 44, 356);
+        sctx.closePath();
+        sctx.fill();
+
+        [110, 310, W - 310, W - 110].forEach(cx => {
+          sctx.fillStyle = '#14532d';
+          sctx.beginPath();
+          sctx.roundRect(cx - 7, 295, 14, 60, 6);
+          sctx.roundRect(cx - 20, 312, 14, 10, 4);
+          sctx.roundRect(cx - 20, 300, 9, 20, 4);
+          sctx.roundRect(cx + 6, 318, 14, 10, 4);
+          sctx.roundRect(cx + 12, 304, 9, 22, 4);
+          sctx.fill();
+        });
+
+        sctx.strokeStyle = '#fef08a';
+        sctx.lineWidth = 2;
+        sctx.beginPath();
+        sctx.moveTo(0, 76);
+        traceQuadPoly(sctx, 0, 76, W / 2, 120, W, 76, 28);
+        sctx.stroke();
+
+        drawPerspectiveField('#15803d', '#166534', 'grass');
+
+      } else if (st.id === 'usa') {
+        const skyGrad = sctx.createLinearGradient(0, 0, 0, 360);
+        skyGrad.addColorStop(0, '#020617');
+        skyGrad.addColorStop(0.55, '#1e3a8a');
+        skyGrad.addColorStop(1, '#fb923c');
+        sctx.fillStyle = skyGrad;
+        sctx.fillRect(0, 0, W, 360);
+
+        const buildings = [
+          [40, 170, 75], [125, 130, 80], [215, 185, 65], [290, 110, 90],
+          [890, 125, 85], [985, 165, 70], [1065, 100, 95], [1170, 155, 80]
+        ];
+        buildings.forEach(([bx, by, bw]) => {
+          sctx.fillStyle = '#0f172a';
+          sctx.fillRect(bx, by, bw, 356 - by);
+          sctx.fillStyle = 'rgba(253, 224, 71, 0.72)';
+          for (let wy = by + 12; wy < 330; wy += 18) {
+            for (let wx = bx + 10; wx < bx + bw - 12; wx += 14) {
+              if ((wx + wy) % 3 !== 0) sctx.fillRect(wx, wy, 7, 9);
+            }
+          }
+        });
+
+        sctx.strokeStyle = '#94a3b8';
+        sctx.lineWidth = 2.5;
+        sctx.beginPath();
+        sctx.moveTo(320, 290);
+        traceQuadPoly(sctx, 320, 290, 470, 230, 482, 160, 18);
+        traceQuadPoly(sctx, 482, 160, 640, 290, 798, 160, 24);
+        traceQuadPoly(sctx, 798, 160, 860, 230, 960, 290, 18);
+        sctx.stroke();
+
+        sctx.fillStyle = '#475569';
+        [462, 778].forEach(tx => {
+          sctx.fillRect(tx, 150, 40, 206);
+          sctx.fillStyle = '#0f172a';
+          sctx.beginPath();
+          sctx.roundRect(tx + 8, 178, 10, 42, 5);
+          sctx.roundRect(tx + 22, 178, 10, 42, 5);
+          sctx.fill();
+          sctx.fillStyle = '#475569';
+        });
+
+        sctx.fillStyle = '#14b8a6';
+        sctx.beginPath();
+        sctx.moveTo(640, 165);
+        sctx.lineTo(622, 356);
+        sctx.lineTo(658, 356);
+        sctx.closePath();
+        sctx.fill();
+        sctx.beginPath();
+        sctx.arc(640, 172, 11, 0, Math.PI * 2);
+        sctx.fill();
+
+        sctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        sctx.lineWidth = 1.5;
+        for (let x = 0; x < W; x += 28) {
+          sctx.beginPath();
+          sctx.moveTo(x, 285); sctx.lineTo(x + 40, 356);
+          sctx.moveTo(x + 40, 285); sctx.lineTo(x, 356);
+          sctx.stroke();
+        }
+
+        drawPerspectiveField('#1e293b', '#334155', 'urban');
+
+      } else if (st.id === 'argentina') {
+        const skyGrad = sctx.createLinearGradient(0, 0, 0, 360);
+        skyGrad.addColorStop(0, '#0284c7');
+        skyGrad.addColorStop(0.65, '#7dd3fc');
+        skyGrad.addColorStop(1, '#e0f2fe');
+        sctx.fillStyle = skyGrad;
+        sctx.fillRect(0, 0, W, 360);
+
+        drawStaticFloodlights('rgba(255, 255, 255, 0.05)');
+
+        const houseColors = ['#facc15', '#1d4ed8', '#dc2626', '#16a34a', '#9333ea', '#ea580c', '#0284c7', '#e11d48'];
+        for (let i = 0; i < 8; i++) {
+          const hx = 40 + i * 150;
+          const hh = 140 + (i % 3) * 32;
+          const hy = 356 - hh;
+          sctx.fillStyle = houseColors[i];
+          sctx.fillRect(hx, hy, 142, hh);
+          sctx.strokeStyle = '#0f172a';
+          sctx.lineWidth = 2.5;
+          sctx.strokeRect(hx, hy, 142, hh);
+
+          sctx.fillStyle = '#0f172a';
+          sctx.fillRect(hx + 24, hy + 26, 32, 42);
+          sctx.fillRect(hx + 84, hy + 26, 32, 42);
+          sctx.strokeStyle = '#ffffff';
+          sctx.lineWidth = 3;
+          sctx.strokeRect(hx + 24, hy + 26, 32, 42);
+          sctx.strokeRect(hx + 84, hy + 26, 32, 42);
+
+          sctx.fillStyle = '#1e293b';
+          sctx.fillRect(hx + 16, hy + 68, 110, 8);
+        }
+
+        drawPerspectiveField('#15803d', '#166534', 'grass');
+
+      } else if (st.id === 'england') {
+        const skyGrad = sctx.createLinearGradient(0, 0, 0, 360);
+        skyGrad.addColorStop(0, '#0f172a');
+        skyGrad.addColorStop(0.6, '#1e293b');
+        skyGrad.addColorStop(1, '#475569');
+        sctx.fillStyle = skyGrad;
+        sctx.fillRect(0, 0, W, 360);
+
+        sctx.fillStyle = '#78716c';
+        sctx.fillRect(910, 120, 64, 236);
+        sctx.fillStyle = '#44403c';
+        sctx.beginPath();
+        sctx.moveTo(902, 120); sctx.lineTo(942, 54); sctx.lineTo(982, 120); sctx.closePath();
+        sctx.fill();
+        sctx.fillStyle = '#fef08a';
+        sctx.beginPath();
+        sctx.arc(942, 158, 22, 0, Math.PI * 2);
+        sctx.fill();
+        sctx.strokeStyle = '#1c1917';
+        sctx.lineWidth = 3;
+        sctx.stroke();
+        sctx.beginPath();
+        sctx.moveTo(942, 158); sctx.lineTo(942, 144);
+        sctx.moveTo(942, 158); sctx.lineTo(953, 158);
+        sctx.stroke();
+
+        drawStaticFloodlights('rgba(224, 242, 254, 0.11)');
+        drawPerspectiveField('#16a34a', '#15803d', 'grass');
+
+      } else if (st.id === 'italy') {
+        const skyGrad = sctx.createLinearGradient(0, 0, 0, 360);
+        skyGrad.addColorStop(0, '#1e1b4b');
+        skyGrad.addColorStop(0.55, '#7c2d12');
+        skyGrad.addColorStop(1, '#fdba74');
+        sctx.fillStyle = skyGrad;
+        sctx.fillRect(0, 0, W, 360);
+
+        sctx.fillStyle = '#c2783e';
+        sctx.beginPath();
+        sctx.moveTo(310, 356);
+        sctx.lineTo(310, 150);
+        sctx.lineTo(760, 150);
+        sctx.lineTo(830, 195);
+        sctx.lineTo(970, 195);
+        sctx.lineTo(970, 356);
+        sctx.closePath();
+        sctx.fill();
+
+        for (let row = 0; row < 3; row++) {
+          const ay = 198 + row * 48;
+          for (let ax = 338; ax < 945; ax += 42) {
+            if (row === 0 && ax > 750) continue;
+            sctx.fillStyle = '#451a03';
+            sctx.beginPath();
+            sctx.arc(ax + 12, ay, 11, Math.PI, 0);
+            sctx.lineTo(ax + 23, ay + 24);
+            sctx.lineTo(ax + 1, ay + 24);
+            sctx.closePath();
+            sctx.fill();
+            sctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
+            sctx.fillRect(ax + 5, ay + 6, 14, 18);
+          }
+        }
+
+        [140, 210, W - 210, W - 140].forEach(tx => {
+          sctx.fillStyle = '#14532d';
+          sctx.beginPath();
+          sctx.ellipse(tx, 285, 18, 68, 0, 0, Math.PI * 2);
+          sctx.fill();
+        });
+
+        drawStaticFloodlights('rgba(253, 186, 116, 0.10)');
+        drawPerspectiveField('#15803d', '#14532d', 'grass');
+
+      } else if (st.id === 'norway') {
+        const skyGrad = sctx.createLinearGradient(0, 0, 0, 360);
+        skyGrad.addColorStop(0, '#020617');
+        skyGrad.addColorStop(0.55, '#0f172a');
+        skyGrad.addColorStop(1, '#064e3b');
+        sctx.fillStyle = skyGrad;
+        sctx.fillRect(0, 0, W, 360);
+
+        sctx.fillStyle = '#1e293b';
+        sctx.beginPath();
+        sctx.moveTo(0, 356); sctx.lineTo(190, 175); sctx.lineTo(390, 356);
+        sctx.moveTo(310, 356); sctx.lineTo(640, 150); sctx.lineTo(960, 356);
+        sctx.moveTo(850, 356); sctx.lineTo(1110, 185); sctx.lineTo(W, 356);
+        sctx.fill();
+
+        sctx.fillStyle = '#e2e8f0';
+        sctx.beginPath();
+        sctx.moveTo(190, 175); sctx.lineTo(148, 218); sctx.lineTo(232, 218); sctx.closePath();
+        sctx.moveTo(640, 150); sctx.lineTo(585, 206); sctx.lineTo(695, 206); sctx.closePath();
+        sctx.moveTo(1110, 185); sctx.lineTo(1068, 224); sctx.lineTo(1152, 224); sctx.closePath();
+        sctx.fill();
+
+        drawPerspectiveField('#0284c7', '#0369a1', 'ice');
+
+      } else if (st.id === 'egypt') {
+        const skyGrad = sctx.createLinearGradient(0, 0, 0, 360);
+        skyGrad.addColorStop(0, '#9a3412');
+        skyGrad.addColorStop(0.5, '#f59e0b');
+        skyGrad.addColorStop(1, '#fef08a');
+        sctx.fillStyle = skyGrad;
+        sctx.fillRect(0, 0, W, 360);
+
+        sctx.fillStyle = '#fef9c3';
+        sctx.beginPath();
+        sctx.arc(240, 120, 62, 0, Math.PI * 2);
+        sctx.fill();
+
+        [
+          { cx: 350, h: 175, w: 290 },
+          { cx: 650, h: 220, w: 360 },
+          { cx: 950, h: 155, w: 260 }
+        ].forEach(p => {
+          sctx.fillStyle = '#f59e0b';
+          sctx.beginPath();
+          sctx.moveTo(p.cx, 356 - p.h);
+          sctx.lineTo(p.cx - p.w / 2, 356);
+          sctx.lineTo(p.cx + p.w * 0.08, 356);
+          sctx.closePath();
+          sctx.fill();
+
+          sctx.fillStyle = '#b45309';
+          sctx.beginPath();
+          sctx.moveTo(p.cx, 356 - p.h);
+          sctx.lineTo(p.cx + p.w * 0.08, 356);
+          sctx.lineTo(p.cx + p.w / 2, 356);
+          sctx.closePath();
+          sctx.fill();
+        });
+
+        sctx.fillStyle = '#d97706';
+        sctx.beginPath();
+        sctx.moveTo(0, 330);
+        traceQuadPoly(sctx, 0, 330, 320, 305, 640, 335, 20);
+        traceQuadPoly(sctx, 640, 335, 960, 305, W, 330, 20);
+        sctx.lineTo(W, 356);
+        sctx.lineTo(0, 356);
+        sctx.closePath();
+        sctx.fill();
+
+        drawPerspectiveField('#ca8a04', '#a16207', 'sand');
+
+      } else if (st.id === 'japan') {
+        const skyGrad = sctx.createLinearGradient(0, 0, 0, 360);
+        skyGrad.addColorStop(0, '#090d16');
+        skyGrad.addColorStop(0.55, '#311042');
+        skyGrad.addColorStop(1, '#be185d');
+        sctx.fillStyle = skyGrad;
+        sctx.fillRect(0, 0, W, 360);
+
+        const neonSun = sctx.createLinearGradient(0, 100, 0, 300);
+        neonSun.addColorStop(0, '#facc15');
+        neonSun.addColorStop(1, '#f43f5e');
+        sctx.fillStyle = neonSun;
+        sctx.beginPath();
+        sctx.arc(W / 2, 220, 108, 0, Math.PI * 2);
+        sctx.fill();
+
+        sctx.fillStyle = '#1e1b4b';
+        sctx.beginPath();
+        sctx.moveTo(360, 356);
+        sctx.lineTo(600, 175);
+        sctx.lineTo(680, 175);
+        sctx.lineTo(920, 356);
+        sctx.closePath();
+        sctx.fill();
+        sctx.fillStyle = '#f8fafc';
+        sctx.beginPath();
+        sctx.moveTo(600, 175); sctx.lineTo(680, 175); sctx.lineTo(725, 212);
+        sctx.lineTo(640, 198); sctx.lineTo(555, 212); sctx.closePath();
+        sctx.fill();
+
+        [[60, 170, 70, '#06b6d4'], [145, 140, 85, '#ec4899'], [1040, 150, 80, '#06b6d4'], [1135, 175, 75, '#ec4899']].forEach(([bx, by, bw, glow]) => {
+          sctx.fillStyle = '#0f172a';
+          sctx.fillRect(bx, by, bw, 356 - by);
+          sctx.strokeStyle = glow;
+          sctx.lineWidth = 2;
+          sctx.strokeRect(bx, by, bw, 356 - by);
+          sctx.fillStyle = glow;
+          for (let wy = by + 16; wy < 330; wy += 22) {
+            sctx.fillRect(bx + 10, wy, bw - 20, 5);
+          }
+        });
+
+        drawPerspectiveField('#0f172a', '#1e293b', 'urban');
+
+      } else {
+        const skyGrad = sctx.createLinearGradient(0, 0, 0, 360);
+        skyGrad.addColorStop(0, '#1d4ed8');
+        skyGrad.addColorStop(0.5, '#db2777');
+        skyGrad.addColorStop(1, '#fb923c');
+        sctx.fillStyle = skyGrad;
+        sctx.fillRect(0, 0, W, 360);
+
+        const bayGrad = sctx.createLinearGradient(0, 265, 0, 356);
+        bayGrad.addColorStop(0, '#1e3a8a');
+        bayGrad.addColorStop(1, '#0284c7');
+        sctx.fillStyle = bayGrad;
+        sctx.fillRect(0, 265, W, 91);
+
+        sctx.strokeStyle = '#334155';
+        sctx.lineWidth = 7;
+        sctx.beginPath();
+        sctx.arc(360, 295, 180, Math.PI, 0);
+        sctx.stroke();
+
+        sctx.fillStyle = '#f8fafc';
+        sctx.strokeStyle = '#cbd5e1';
+        sctx.lineWidth = 2;
+        [[740, 290, 95], [825, 290, 115], [920, 290, 82]].forEach(([ox, oy, oh]) => {
+          sctx.beginPath();
+          sctx.moveTo(ox - 42, oy);
+          traceQuadPoly(sctx, ox - 42, oy, ox - 10, oy - oh, ox + 46, oy - oh * 0.72, 18);
+          traceQuadPoly(sctx, ox + 46, oy - oh * 0.72, ox + 28, oy - oh * 0.25, ox + 44, oy, 18);
+          sctx.closePath();
+          sctx.fill();
+          sctx.stroke();
+        });
+
+        drawStaticFloodlights('rgba(254, 240, 138, 0.08)');
+        drawPerspectiveField('#16a34a', '#15803d', 'grass');
+      }
+
+      // ================= VALLAS ESTÁTICAS =================
+      sctx.save();
+      if (st.id === 'brazil') {
+        const boardColors = ['#0284c7', '#2563eb', '#eab308', '#f59e0b', '#ea580c', '#dc2626'];
+        const segW = W / boardColors.length;
+        boardColors.forEach((col, idx) => {
+          sctx.fillStyle = col;
+          sctx.fillRect(idx * segW, 355, segW + 1, 41);
+          sctx.strokeStyle = '#0f172a';
+          sctx.lineWidth = 2.5;
+          sctx.strokeRect(idx * segW, 355, segW, 41);
+        });
+      } else {
+        const boardGrad = sctx.createLinearGradient(0, 355, 0, 396);
+        boardGrad.addColorStop(0, '#0f172a');
+        boardGrad.addColorStop(1, '#1e293b');
+        sctx.fillStyle = boardGrad;
+        sctx.fillRect(0, 355, W, 41);
+      }
+      sctx.fillStyle = (st.id === 'japan' || st.id === 'norway') ? '#38bdf8' : '#facc15';
+      sctx.fillRect(0, 354, W, 3);
+      sctx.fillStyle = '#020617';
+      sctx.fillRect(0, 394, W, 3);
+      sctx.restore();
+
+      // ================= LÍNEAS DE LA CANCHA =================
+      sctx.save();
+      const lineCol = (st.id === 'japan' || st.id === 'norway')
+        ? 'rgba(125, 211, 252, 0.92)'
+        : 'rgba(255, 255, 255, 0.9)';
+      sctx.strokeStyle = lineCol;
+      sctx.fillStyle = lineCol;
+      sctx.lineWidth = 4;
+      sctx.lineJoin = 'round';
+
+      sctx.beginPath();
+      sctx.moveTo(GOAL_WIDTH - 30, 412);
+      sctx.lineTo(W - GOAL_WIDTH + 30, 412);
+      sctx.lineTo(W - 35, H - 18);
+      sctx.lineTo(35, H - 18);
+      sctx.closePath();
+      sctx.stroke();
+
+      sctx.beginPath();
+      sctx.moveTo(W / 2, 412);
+      sctx.lineTo(W / 2, H - 18);
+      sctx.stroke();
+
+      sctx.beginPath();
+      sctx.ellipse(W / 2, 545, 112, 44, 0, 0, Math.PI * 2);
+      sctx.stroke();
+      sctx.beginPath();
+      sctx.ellipse(W / 2, 545, 8, 4, 0, 0, Math.PI * 2);
+      sctx.fill();
+
+      sctx.beginPath();
+      sctx.moveTo(73, 462);
+      sctx.lineTo(255, 462);
+      sctx.lineTo(235, 652);
+      sctx.lineTo(44, 652);
+      sctx.moveTo(W - 73, 462);
+      sctx.lineTo(W - 255, 462);
+      sctx.lineTo(W - 235, 652);
+      sctx.lineTo(W - 44, 652);
+      sctx.stroke();
+
+      sctx.lineWidth = 3;
+      sctx.beginPath();
+      sctx.moveTo(66, 502);
+      sctx.lineTo(155, 502);
+      sctx.lineTo(145, 616);
+      sctx.lineTo(50, 616);
+      sctx.moveTo(W - 66, 502);
+      sctx.lineTo(W - 155, 502);
+      sctx.lineTo(W - 145, 616);
+      sctx.lineTo(W - 50, 616);
+      sctx.stroke();
+
+      sctx.beginPath();
+      sctx.ellipse(195, 558, 6, 3, 0, 0, Math.PI * 2);
+      sctx.ellipse(W - 195, 558, 6, 3, 0, 0, Math.PI * 2);
+      sctx.fill();
+
+      sctx.beginPath();
+      sctx.ellipse(246, 558, 28, 36, 0, -Math.PI * 0.45, Math.PI * 0.45);
+      sctx.stroke();
+      sctx.beginPath();
+      sctx.ellipse(W - 246, 558, 28, 36, 0, Math.PI * 0.55, Math.PI * 1.45);
+      sctx.stroke();
+      sctx.restore();
+
+      stadiumStaticCache[st.id] = off;
+      return off;
+    }
+
     function drawStadium(ctx) {
       const st = STADIUMS[currentStadiumIndex] || STADIUMS[0];
       const time = performance.now() * 0.0025;
 
-      // --- FUNCIONES AUXILIARES DE AMBIENTE ---
+      // Blit instantáneo del fondo pre-renderizado (cero parpadeos de teselación GPU)
+      ctx.drawImage(getStadiumStaticCanvas(st), 0, 0);
+
       const drawClouds = (color = 'rgba(255,255,255,0.75)', speed = 10) => {
         ctx.save();
         ctx.fillStyle = color;
@@ -4968,37 +5901,8 @@
         ctx.restore();
       };
 
-      const drawFloodlights = (beamColor = 'rgba(255, 250, 220, 0.09)') => {
-        ctx.save();
-        [155, W - 155].forEach((tx, idx) => {
-          // Torre metálica
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(tx - 6, 95, 12, 260);
-          // Panel de focos
-          ctx.fillStyle = '#334155';
-          ctx.fillRect(tx - 24, 84, 48, 20);
-          ctx.fillStyle = '#fef9c3';
-          for (let f = -16; f <= 16; f += 10) {
-            ctx.beginPath();
-            ctx.arc(tx + f, 94, 3.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          // Haz de luz diagonal hacia la cancha
-          ctx.fillStyle = beamColor;
-          ctx.beginPath();
-          ctx.moveTo(tx - 20, 102);
-          ctx.lineTo(tx + 20, 102);
-          ctx.lineTo(idx === 0 ? W * 0.58 : W * 0.42, 430);
-          ctx.lineTo(idx === 0 ? 40 : W - 40, 430);
-          ctx.closePath();
-          ctx.fill();
-        });
-        ctx.restore();
-      };
-
       const drawCrowd = (baseY, rows, colors) => {
         ctx.save();
-        // Grada de fondo
         ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
         ctx.fillRect(0, baseY - rows * 16 - 10, W, rows * 16 + 14);
         for (let r = 0; r < rows; r++) {
@@ -5006,12 +5910,10 @@
           for (let x = 14 + (r % 2) * 10; x < W - 10; x += 22) {
             const bounce = Math.abs(Math.sin(time * 2.5 + x * 0.13 + r)) * 3.5;
             const col = colors[(x + r * 7) % colors.length];
-            // Hombros
             ctx.fillStyle = col;
             ctx.beginPath();
             ctx.arc(x, ry + 5 - bounce, 7.5, Math.PI, 0);
             ctx.fill();
-            // Cabeza
             ctx.fillStyle = (x % 3 === 0) ? '#f1c27d' : '#c68642';
             ctx.beginPath();
             ctx.arc(x, ry - 4 - bounce, 4.2, 0, Math.PI * 2);
@@ -5021,109 +5923,9 @@
         ctx.restore();
       };
 
-      const drawPerspectiveField = (colA, colB, accentMode = 'grass') => {
-        const topY = 396;
-        const botY = H;
-        const stripes = 12;
-
-        // Fondo base
-        ctx.fillStyle = colA;
-        ctx.fillRect(0, topY, W, botY - topY);
-
-        // Franjas en perspectiva hacia el horizonte
-        for (let i = 0; i < stripes; i++) {
-          if (i % 2 === 1) continue;
-          const t1 = i / stripes;
-          const t2 = (i + 1) / stripes;
-          const topX1 = 60 + t1 * (W - 120);
-          const topX2 = 60 + t2 * (W - 120);
-          const botX1 = -120 + t1 * (W + 240);
-          const botX2 = -120 + t2 * (W + 240);
-
-          ctx.fillStyle = colB;
-          ctx.beginPath();
-          ctx.moveTo(topX1, topY);
-          ctx.lineTo(topX2, topY);
-          ctx.lineTo(botX2, botY);
-          ctx.lineTo(botX1, botY);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        // Textura especial según superficie
-        if (accentMode === 'sand') {
-          ctx.fillStyle = 'rgba(255, 237, 213, 0.16)';
-          for (let i = 0; i < 45; i++) {
-            const rx = (i * 173) % W;
-            const ry = topY + 18 + ((i * 59) % (H - topY - 30));
-            ctx.beginPath();
-            ctx.ellipse(rx, ry, 18 + (i % 3) * 10, 2.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else if (accentMode === 'ice') {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-          ctx.lineWidth = 18;
-          for (let x = 80; x < W; x += 260) {
-            ctx.beginPath();
-            ctx.moveTo(x, topY);
-            ctx.lineTo(x - 140, botY);
-            ctx.stroke();
-          }
-          ctx.restore();
-        } else if (accentMode === 'urban') {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-          for (let y = topY + 25; y < botY; y += 36) {
-            ctx.fillRect(0, y, W, 2);
-          }
-        }
-
-        // Degradado de profundidad y sombra debajo de la valla
-        const depthGrad = ctx.createLinearGradient(0, topY, 0, botY);
-        depthGrad.addColorStop(0, 'rgba(0, 0, 0, 0.32)');
-        depthGrad.addColorStop(0.12, 'rgba(0, 0, 0, 0.04)');
-        depthGrad.addColorStop(0.85, 'rgba(0, 0, 0, 0)');
-        depthGrad.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
-        ctx.fillStyle = depthGrad;
-        ctx.fillRect(0, topY, W, botY - topY);
-      };
-
-      // ================= 1. FONDOS Y MONUMENTOS POR ESTADIO =================
+      // Solo elementos animados por estadio
       if (st.id === 'brazil') {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
-        skyGrad.addColorStop(0, '#0284c7');
-        skyGrad.addColorStop(0.55, '#38bdf8');
-        skyGrad.addColorStop(1, '#fef08a');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 360);
-
-        // Sol tropical radiante
-        const sunGlow = ctx.createRadialGradient(W * 0.78, 92, 12, W * 0.78, 92, 110);
-        sunGlow.addColorStop(0, '#fef9c3');
-        sunGlow.addColorStop(0.4, 'rgba(250, 204, 21, 0.65)');
-        sunGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
-        ctx.fillStyle = sunGlow;
-        ctx.beginPath();
-        ctx.arc(W * 0.78, 92, 110, 0, Math.PI * 2);
-        ctx.fill();
-
         drawClouds('rgba(255, 255, 255, 0.82)', 12);
-
-        // Montaña Pan de Azúcar al fondo
-        ctx.fillStyle = '#0f766e';
-        ctx.beginPath();
-        ctx.moveTo(460, 240);
-        ctx.quadraticCurveTo(550, 120, 620, 175);
-        ctx.quadraticCurveTo(680, 130, 770, 240);
-        ctx.closePath();
-        ctx.fill();
-
-        // Mar turquesa con olas animadas
-        const seaGrad = ctx.createLinearGradient(0, 218, 0, 315);
-        seaGrad.addColorStop(0, '#0369a1');
-        seaGrad.addColorStop(1, '#06b6d4');
-        ctx.fillStyle = seaGrad;
-        ctx.fillRect(0, 218, W, 98);
 
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
         ctx.lineWidth = 3;
@@ -5138,129 +5940,11 @@
           ctx.stroke();
         }
 
-        // Duna de arena y espuma en la orilla
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(0, 298, W, 10);
-        ctx.fillStyle = '#f59e0b';
-        ctx.beginPath();
-        ctx.moveTo(0, 306);
-        ctx.quadraticCurveTo(320, 286, 640, 306);
-        ctx.quadraticCurveTo(960, 286, W, 306);
-        ctx.lineTo(W, 365);
-        ctx.lineTo(0, 365);
-        ctx.closePath();
-        ctx.fill();
-
-        // Sombrillas de playa
-        [
-          { x: 420, c1: '#ef4444', c2: '#ffffff' },
-          { x: 860, c1: '#22c55e', c2: '#facc15' }
-        ].forEach(u => {
-          ctx.strokeStyle = '#78350f';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(u.x, 355);
-          ctx.lineTo(u.x, 295);
-          ctx.stroke();
-          ctx.fillStyle = u.c1;
-          ctx.beginPath();
-          ctx.arc(u.x, 298, 34, Math.PI, 0);
-          ctx.fill();
-          ctx.fillStyle = u.c2;
-          ctx.beginPath();
-          ctx.moveTo(u.x, 264);
-          ctx.lineTo(u.x - 14, 298);
-          ctx.lineTo(u.x + 14, 298);
-          ctx.closePath();
-          ctx.fill();
-        });
-
         drawPalmTree(ctx, 180, 362, 1.25, 1);
         drawPalmTree(ctx, W - 180, 362, 1.25, -1);
 
-        drawPerspectiveField('#d97706', '#c2690a', 'sand');
-
       } else if (st.id === 'mexico') {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
-        skyGrad.addColorStop(0, '#3b0764');
-        skyGrad.addColorStop(0.45, '#be123c');
-        skyGrad.addColorStop(0.85, '#f97316');
-        skyGrad.addColorStop(1, '#fde047');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 360);
-
-        // Sol azteca en el horizonte
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
-        ctx.beginPath();
-        ctx.arc(W / 2, 235, 95, 0, Math.PI * 2);
-        ctx.fill();
-
         drawClouds('rgba(251, 146, 60, 0.45)', 8);
-
-        // Volcanes al fondo
-        ctx.fillStyle = '#4c1d95';
-        ctx.beginPath();
-        ctx.moveTo(0, 356);
-        ctx.lineTo(220, 185);
-        ctx.lineTo(430, 356);
-        ctx.moveTo(860, 356);
-        ctx.lineTo(1080, 175);
-        ctx.lineTo(W, 356);
-        ctx.fill();
-
-        // Nieve en picos de los volcanes
-        ctx.fillStyle = '#fed7aa';
-        ctx.beginPath();
-        ctx.moveTo(220, 185); ctx.lineTo(188, 218); ctx.lineTo(252, 218); ctx.closePath();
-        ctx.moveTo(1080, 175); ctx.lineTo(1045, 210); ctx.lineTo(1112, 210); ctx.closePath();
-        ctx.fill();
-
-        // Pirámide de Chichén Itzá detallada con escalinata central
-        for (let step = 0; step < 6; step++) {
-          const sw = 330 - step * 46;
-          const sh = 24;
-          const sx = W / 2 - sw / 2;
-          const sy = 356 - (step + 1) * sh;
-          ctx.fillStyle = step % 2 === 0 ? '#92400e' : '#78350f';
-          ctx.fillRect(sx, sy, sw, sh);
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(sx, sy, sw, sh);
-        }
-        // Templo superior y escalinata
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(W / 2 - 42, 180, 84, 34);
-        ctx.fillStyle = '#451a03';
-        ctx.fillRect(W / 2 - 14, 194, 28, 20);
-        ctx.fillStyle = '#b45309';
-        ctx.beginPath();
-        ctx.moveTo(W / 2 - 22, 212);
-        ctx.lineTo(W / 2 + 22, 212);
-        ctx.lineTo(W / 2 + 44, 356);
-        ctx.lineTo(W / 2 - 44, 356);
-        ctx.closePath();
-        ctx.fill();
-
-        // Agaves / cactus en los costados
-        [110, 310, W - 310, W - 110].forEach(cx => {
-          ctx.fillStyle = '#14532d';
-          ctx.beginPath();
-          ctx.roundRect(cx - 7, 295, 14, 60, 6);
-          ctx.roundRect(cx - 20, 312, 14, 10, 4);
-          ctx.roundRect(cx - 20, 300, 9, 20, 4);
-          ctx.roundRect(cx + 6, 318, 14, 10, 4);
-          ctx.roundRect(cx + 12, 304, 9, 22, 4);
-          ctx.fill();
-        });
-
-        // Papel picado colgante con cuerda
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, 76);
-        ctx.quadraticCurveTo(W / 2, 120, W, 76);
-        ctx.stroke();
-
         const picadoColors = ['#16a34a', '#ffffff', '#dc2626', '#facc15', '#ec4899', '#06b6d4'];
         for (let i = 0; i < 24; i++) {
           const t = (i + 0.5) / 24;
@@ -5275,122 +5959,15 @@
           ctx.fill();
         }
 
-        drawPerspectiveField('#15803d', '#166534', 'grass');
-
       } else if (st.id === 'usa') {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
-        skyGrad.addColorStop(0, '#020617');
-        skyGrad.addColorStop(0.55, '#1e3a8a');
-        skyGrad.addColorStop(1, '#fb923c');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 360);
-
         drawStars(35);
-
-        // Rascacielos de Nueva York con ventanas iluminadas
-        const buildings = [
-          [40, 170, 75], [125, 130, 80], [215, 185, 65], [290, 110, 90],
-          [890, 125, 85], [985, 165, 70], [1065, 100, 95], [1170, 155, 80]
-        ];
-        buildings.forEach(([bx, by, bw]) => {
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(bx, by, bw, 356 - by);
-          ctx.fillStyle = 'rgba(253, 224, 71, 0.72)';
-          for (let wy = by + 12; wy < 330; wy += 18) {
-            for (let wx = bx + 10; wx < bx + bw - 12; wx += 14) {
-              if ((wx + wy) % 3 !== 0) ctx.fillRect(wx, wy, 7, 9);
-            }
-          }
-        });
-
-        // Puente de Brooklyn con torres y cables
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(320, 290);
-        ctx.quadraticCurveTo(470, 230, 482, 160);
-        ctx.quadraticCurveTo(640, 290, 798, 160);
-        ctx.quadraticCurveTo(860, 230, 960, 290);
-        ctx.stroke();
-
-        ctx.fillStyle = '#475569';
-        [462, 778].forEach(tx => {
-          ctx.fillRect(tx, 150, 40, 206);
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.roundRect(tx + 8, 178, 10, 42, 5);
-          ctx.roundRect(tx + 22, 178, 10, 42, 5);
-          ctx.fill();
-          ctx.fillStyle = '#475569';
-        });
-
-        // Silueta de la Estatua de la Libertad con antorcha
-        ctx.fillStyle = '#14b8a6';
-        ctx.beginPath();
-        ctx.moveTo(640, 165);
-        ctx.lineTo(622, 356);
-        ctx.lineTo(658, 356);
-        ctx.closePath();
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(640, 172, 11, 0, Math.PI * 2);
-        ctx.fill();
-        // Antorcha brillante
         ctx.fillStyle = '#facc15';
         ctx.beginPath();
         ctx.arc(656, 134, 8 + Math.sin(time * 4) * 2, 0, Math.PI * 2);
         ctx.fill();
 
-        // Malla metálica urbana de azotea
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-        ctx.lineWidth = 1.5;
-        for (let x = 0; x < W; x += 28) {
-          ctx.beginPath();
-          ctx.moveTo(x, 285); ctx.lineTo(x + 40, 356);
-          ctx.moveTo(x + 40, 285); ctx.lineTo(x, 356);
-          ctx.stroke();
-        }
-
-        drawPerspectiveField('#1e293b', '#334155', 'urban');
-
       } else if (st.id === 'argentina') {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
-        skyGrad.addColorStop(0, '#0284c7');
-        skyGrad.addColorStop(0.65, '#7dd3fc');
-        skyGrad.addColorStop(1, '#e0f2fe');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 360);
-
         drawClouds('rgba(255, 255, 255, 0.85)', 10);
-        drawFloodlights('rgba(255, 255, 255, 0.05)');
-
-        // Casas icónicas de Caminito (La Boca) con techos, balcones y ventanas
-        const houseColors = ['#facc15', '#1d4ed8', '#dc2626', '#16a34a', '#9333ea', '#ea580c', '#0284c7', '#e11d48'];
-        for (let i = 0; i < 8; i++) {
-          const hx = 40 + i * 150;
-          const hh = 140 + (i % 3) * 32;
-          const hy = 356 - hh;
-          ctx.fillStyle = houseColors[i];
-          ctx.fillRect(hx, hy, 142, hh);
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(hx, hy, 142, hh);
-
-          // Ventanas con marco blanco y balcón
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(hx + 24, hy + 26, 32, 42);
-          ctx.fillRect(hx + 84, hy + 26, 32, 42);
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(hx + 24, hy + 26, 32, 42);
-          ctx.strokeRect(hx + 84, hy + 26, 32, 42);
-
-          // Balcón de hierro
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(hx + 16, hy + 68, 110, 8);
-        }
-
-        // Banderines albicelestes colgando
         for (let i = 0; i < 28; i++) {
           const bx = i * 46;
           ctx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#ffffff';
@@ -5401,22 +5978,11 @@
           ctx.closePath();
           ctx.fill();
         }
-
         drawCrowd(354, 2, ['#38bdf8', '#ffffff', '#facc15', '#1d4ed8']);
-        drawPerspectiveField('#15803d', '#166534', 'grass');
 
       } else if (st.id === 'england') {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
-        skyGrad.addColorStop(0, '#0f172a');
-        skyGrad.addColorStop(0.6, '#1e293b');
-        skyGrad.addColorStop(1, '#475569');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 360);
-
         drawStars(30);
         drawClouds('rgba(148, 163, 184, 0.25)', 6);
-
-        // London Eye girando suavemente
         ctx.save();
         ctx.translate(320, 240);
         ctx.strokeStyle = '#38bdf8';
@@ -5437,92 +6003,14 @@
           ctx.fill();
         }
         ctx.restore();
-
-        // Big Ben con reloj iluminado
-        ctx.fillStyle = '#78716c';
-        ctx.fillRect(910, 120, 64, 236);
-        ctx.fillStyle = '#44403c';
-        ctx.beginPath();
-        ctx.moveTo(902, 120); ctx.lineTo(942, 54); ctx.lineTo(982, 120); ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.arc(942, 158, 22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#1c1917';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(942, 158); ctx.lineTo(942, 144);
-        ctx.moveTo(942, 158); ctx.lineTo(953, 158);
-        ctx.stroke();
-
-        drawFloodlights('rgba(224, 242, 254, 0.11)');
         drawCrowd(354, 3, ['#dc2626', '#ffffff', '#1d4ed8', '#facc15']);
-        drawPerspectiveField('#16a34a', '#15803d', 'grass');
 
       } else if (st.id === 'italy') {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
-        skyGrad.addColorStop(0, '#1e1b4b');
-        skyGrad.addColorStop(0.55, '#7c2d12');
-        skyGrad.addColorStop(1, '#fdba74');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 360);
-
         drawStars(25);
-
-        // Coliseo Romano con 3 niveles de arcos iluminados
-        ctx.fillStyle = '#c2783e';
-        ctx.beginPath();
-        ctx.moveTo(310, 356);
-        ctx.lineTo(310, 150);
-        ctx.lineTo(760, 150);
-        ctx.lineTo(830, 195);
-        ctx.lineTo(970, 195);
-        ctx.lineTo(970, 356);
-        ctx.closePath();
-        ctx.fill();
-
-        for (let row = 0; row < 3; row++) {
-          const ay = 198 + row * 48;
-          for (let ax = 338; ax < 945; ax += 42) {
-            if (row === 0 && ax > 750) continue;
-            ctx.fillStyle = '#451a03';
-            ctx.beginPath();
-            ctx.arc(ax + 12, ay, 11, Math.PI, 0);
-            ctx.lineTo(ax + 23, ay + 24);
-            ctx.lineTo(ax + 1, ay + 24);
-            ctx.closePath();
-            ctx.fill();
-            // Luz cálida interna
-            ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
-            ctx.fillRect(ax + 5, ay + 6, 14, 18);
-          }
-        }
-
-        // Cipreses italianos
-        [140, 210, W - 210, W - 140].forEach(tx => {
-          ctx.fillStyle = '#14532d';
-          ctx.beginPath();
-          ctx.ellipse(tx, 285, 18, 68, 0, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        drawFloodlights('rgba(253, 186, 116, 0.10)');
         drawCrowd(354, 2, ['#16a34a', '#ffffff', '#dc2626', '#2563eb']);
-        drawPerspectiveField('#15803d', '#14532d', 'grass');
 
       } else if (st.id === 'norway') {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
-        skyGrad.addColorStop(0, '#020617');
-        skyGrad.addColorStop(0.55, '#0f172a');
-        skyGrad.addColorStop(1, '#064e3b');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 360);
-
         drawStars(55);
-
-        // Auroras boreales vibrantes
         ctx.save();
         const auroraCols = ['rgba(52, 211, 153, 0.42)', 'rgba(56, 189, 248, 0.35)', 'rgba(168, 85, 247, 0.28)'];
         for (let band = 0; band < 3; band++) {
@@ -5539,22 +6027,6 @@
         }
         ctx.restore();
 
-        // Montañas nevadas y pinos árticos
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.moveTo(0, 356); ctx.lineTo(190, 175); ctx.lineTo(390, 356);
-        ctx.moveTo(310, 356); ctx.lineTo(640, 150); ctx.lineTo(960, 356);
-        ctx.moveTo(850, 356); ctx.lineTo(1110, 185); ctx.lineTo(W, 356);
-        ctx.fill();
-
-        ctx.fillStyle = '#e2e8f0';
-        ctx.beginPath();
-        ctx.moveTo(190, 175); ctx.lineTo(148, 218); ctx.lineTo(232, 218); ctx.closePath();
-        ctx.moveTo(640, 150); ctx.lineTo(585, 206); ctx.lineTo(695, 206); ctx.closePath();
-        ctx.moveTo(1110, 185); ctx.lineTo(1068, 224); ctx.lineTo(1152, 224); ctx.closePath();
-        ctx.fill();
-
-        // Nieve cayendo
         ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
         for (let i = 0; i < 40; i++) {
           const sx = (i * 137 + time * 26) % W;
@@ -5564,107 +6036,8 @@
           ctx.fill();
         }
 
-        drawPerspectiveField('#0284c7', '#0369a1', 'ice');
-
-      } else if (st.id === 'egypt') {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
-        skyGrad.addColorStop(0, '#9a3412');
-        skyGrad.addColorStop(0.5, '#f59e0b');
-        skyGrad.addColorStop(1, '#fef08a');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 360);
-
-        // Sol desértico enorme
-        ctx.fillStyle = '#fef9c3';
-        ctx.beginPath();
-        ctx.arc(240, 120, 62, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Pirámides con dos caras (luz y sombra 3D)
-        [
-          { cx: 350, h: 175, w: 290 },
-          { cx: 650, h: 220, w: 360 },
-          { cx: 950, h: 155, w: 260 }
-        ].forEach(p => {
-          // Cara iluminada
-          ctx.fillStyle = '#f59e0b';
-          ctx.beginPath();
-          ctx.moveTo(p.cx, 356 - p.h);
-          ctx.lineTo(p.cx - p.w / 2, 356);
-          ctx.lineTo(p.cx + p.w * 0.08, 356);
-          ctx.closePath();
-          ctx.fill();
-          // Cara sombreada
-          ctx.fillStyle = '#b45309';
-          ctx.beginPath();
-          ctx.moveTo(p.cx, 356 - p.h);
-          ctx.lineTo(p.cx + p.w * 0.08, 356);
-          ctx.lineTo(p.cx + p.w / 2, 356);
-          ctx.closePath();
-          ctx.fill();
-        });
-
-        // Dunas suaves
-        ctx.fillStyle = '#d97706';
-        ctx.beginPath();
-        ctx.moveTo(0, 330);
-        ctx.quadraticCurveTo(320, 305, 640, 335);
-        ctx.quadraticCurveTo(960, 305, W, 330);
-        ctx.lineTo(W, 356);
-        ctx.lineTo(0, 356);
-        ctx.closePath();
-        ctx.fill();
-
-        drawPerspectiveField('#ca8a04', '#a16207', 'sand');
-
       } else if (st.id === 'japan') {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
-        skyGrad.addColorStop(0, '#090d16');
-        skyGrad.addColorStop(0.55, '#311042');
-        skyGrad.addColorStop(1, '#be185d');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 360);
-
         drawStars(40);
-
-        // Sol neón retro
-        const neonSun = ctx.createLinearGradient(0, 100, 0, 300);
-        neonSun.addColorStop(0, '#facc15');
-        neonSun.addColorStop(1, '#f43f5e');
-        ctx.fillStyle = neonSun;
-        ctx.beginPath();
-        ctx.arc(W / 2, 220, 108, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Monte Fuji nevado
-        ctx.fillStyle = '#1e1b4b';
-        ctx.beginPath();
-        ctx.moveTo(360, 356);
-        ctx.lineTo(600, 175);
-        ctx.lineTo(680, 175);
-        ctx.lineTo(920, 356);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.moveTo(600, 175); ctx.lineTo(680, 175); ctx.lineTo(725, 212);
-        ctx.lineTo(640, 198); ctx.lineTo(555, 212); ctx.closePath();
-        ctx.fill();
-
-        // Edificios cyberpunk con luces neón
-        [[60, 170, 70, '#06b6d4'], [145, 140, 85, '#ec4899'], [1040, 150, 80, '#06b6d4'], [1135, 175, 75, '#ec4899']].forEach(([bx, by, bw, glow]) => {
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(bx, by, bw, 356 - by);
-          ctx.strokeStyle = glow;
-          ctx.lineWidth = 2;
-          ctx.strokeRect(bx, by, bw, 356 - by);
-          ctx.fillStyle = glow;
-          for (let wy = by + 16; wy < 330; wy += 22) {
-            ctx.fillRect(bx + 10, wy, bw - 20, 5);
-          }
-        });
-
-        // Pétalos de cerezo sakura flotando
         ctx.fillStyle = '#fbcfe8';
         for (let i = 0; i < 26; i++) {
           const px = (i * 151 + time * 34) % W;
@@ -5674,77 +6047,12 @@
           ctx.fill();
         }
 
-        drawPerspectiveField('#0f172a', '#1e293b', 'urban');
-
-      } else {
-        // Australia: Bahía de Sídney
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
-        skyGrad.addColorStop(0, '#1d4ed8');
-        skyGrad.addColorStop(0.5, '#db2777');
-        skyGrad.addColorStop(1, '#fb923c');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 360);
-
+      } else if (st.id !== 'egypt') {
         drawClouds('rgba(254, 215, 170, 0.55)', 9);
-
-        // Bahía de agua reflejando el atardecer
-        const bayGrad = ctx.createLinearGradient(0, 265, 0, 356);
-        bayGrad.addColorStop(0, '#1e3a8a');
-        bayGrad.addColorStop(1, '#0284c7');
-        ctx.fillStyle = bayGrad;
-        ctx.fillRect(0, 265, W, 91);
-
-        // Puente Harbour Bridge
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.arc(360, 295, 180, Math.PI, 0);
-        ctx.stroke();
-
-        // Ópera de Sídney (velas blancas icónicas)
-        ctx.fillStyle = '#f8fafc';
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 2;
-        [[740, 290, 95], [825, 290, 115], [920, 290, 82]].forEach(([ox, oy, oh]) => {
-          ctx.beginPath();
-          ctx.moveTo(ox - 42, oy);
-          ctx.quadraticCurveTo(ox - 10, oy - oh, ox + 46, oy - oh * 0.72);
-          ctx.quadraticCurveTo(ox + 28, oy - oh * 0.25, ox + 44, oy);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        });
-
-        drawFloodlights('rgba(254, 240, 138, 0.08)');
-        drawPerspectiveField('#16a34a', '#15803d', 'grass');
       }
 
-      // ================= 2. VALLAS PUBLICITARIAS ESTILO ESTADIO =================
+      // Textos dinámicos en la valla publicitaria
       ctx.save();
-      if (st.id === 'brazil') {
-        const boardColors = ['#0284c7', '#2563eb', '#eab308', '#f59e0b', '#ea580c', '#dc2626'];
-        const segW = W / boardColors.length;
-        boardColors.forEach((col, idx) => {
-          ctx.fillStyle = col;
-          ctx.fillRect(idx * segW, 355, segW + 1, 41);
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(idx * segW, 355, segW, 41);
-        });
-      } else {
-        const boardGrad = ctx.createLinearGradient(0, 355, 0, 396);
-        boardGrad.addColorStop(0, '#0f172a');
-        boardGrad.addColorStop(1, '#1e293b');
-        ctx.fillStyle = boardGrad;
-        ctx.fillRect(0, 355, W, 41);
-      }
-
-      // Borde superior iluminado de la valla
-      ctx.fillStyle = (st.id === 'japan' || st.id === 'norway') ? '#38bdf8' : '#facc15';
-      ctx.fillRect(0, 354, W, 3);
-      ctx.fillStyle = '#020617';
-      ctx.fillRect(0, 394, W, 3);
-
       ctx.font = 'bold 15px "Russo One", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
@@ -5756,82 +6064,6 @@
       ctx.fillText(centerBanner, W / 2, 381);
       ctx.fillStyle = '#4ade80';
       ctx.fillText(`⚡ VELOCIDAD ${Number(userSettings.gameSpeed).toFixed(2).replace(/\.00$/, '.0')}x`, W - 240, 381);
-      ctx.restore();
-
-      // ================= 3. LÍNEAS PROFESIONALES DE LA CANCHA =================
-      ctx.save();
-      const lineCol = (st.id === 'japan' || st.id === 'norway')
-        ? 'rgba(125, 211, 252, 0.92)'
-        : 'rgba(255, 255, 255, 0.9)';
-      ctx.strokeStyle = lineCol;
-      ctx.fillStyle = lineCol;
-      ctx.lineWidth = 4;
-      ctx.lineJoin = 'round';
-
-      // Perímetro principal en perspectiva
-      ctx.beginPath();
-      ctx.moveTo(GOAL_WIDTH - 30, 412);
-      ctx.lineTo(W - GOAL_WIDTH + 30, 412);
-      ctx.lineTo(W - 35, H - 18);
-      ctx.lineTo(35, H - 18);
-      ctx.closePath();
-      ctx.stroke();
-
-      // Línea de medio campo
-      ctx.beginPath();
-      ctx.moveTo(W / 2, 412);
-      ctx.lineTo(W / 2, H - 18);
-      ctx.stroke();
-
-      // Círculo central y punto de saque
-      ctx.beginPath();
-      ctx.ellipse(W / 2, 545, 112, 44, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(W / 2, 545, 8, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Área grande izquierda y derecha en perspectiva
-      ctx.beginPath();
-      // Izquierda
-      ctx.moveTo(73, 462);
-      ctx.lineTo(255, 462);
-      ctx.lineTo(235, 652);
-      ctx.lineTo(44, 652);
-      // Derecha
-      ctx.moveTo(W - 73, 462);
-      ctx.lineTo(W - 255, 462);
-      ctx.lineTo(W - 235, 652);
-      ctx.lineTo(W - 44, 652);
-      ctx.stroke();
-
-      // Área chica izquierda y derecha
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(66, 502);
-      ctx.lineTo(155, 502);
-      ctx.lineTo(145, 616);
-      ctx.lineTo(50, 616);
-
-      ctx.moveTo(W - 66, 502);
-      ctx.lineTo(W - 155, 502);
-      ctx.lineTo(W - 145, 616);
-      ctx.lineTo(W - 50, 616);
-      ctx.stroke();
-
-      // Puntos penales y semicírculos de área
-      ctx.beginPath();
-      ctx.ellipse(195, 558, 6, 3, 0, 0, Math.PI * 2);
-      ctx.ellipse(W - 195, 558, 6, 3, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.ellipse(246, 558, 28, 36, 0, -Math.PI * 0.45, Math.PI * 0.45);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(W - 246, 558, 28, 36, 0, Math.PI * 0.55, Math.PI * 1.45);
-      ctx.stroke();
-
       ctx.restore();
     }
 
@@ -6289,6 +6521,65 @@
       gameState.team2 = null;
     }
 
+
+    function getCountryFlagCode(rawCountryOrTeam) {
+      const s = String(rawCountryOrTeam || '').toUpperCase();
+      if (s.includes('🇲🇽') || s.includes('MÉXICO') || s.includes('MEXICO') || s.includes('MEX') || ['AME','GDL','CAZ','PUM','TIG','MTY','TOL','ATS'].includes(s.trim())) return 'MX';
+      if (s.includes('🇯🇵') || s.includes('JAPÓN') || s.includes('JAPON') || s.includes('JPN')) return 'JP';
+      if (s.includes('🇦🇷') || s.includes('ARGENTINA') || s.includes('ARG')) return 'AR';
+      if (s.includes('🏴󠁧󠁢󠁥󠁮󠁧󠁿') || s.includes('INGLATERRA') || s.includes('ENGLAND') || s.includes('ENG')) return 'GB-ENG';
+      if (s.includes('🇫🇷') || s.includes('FRANCIA') || s.includes('FRANCE') || s.includes('FRA')) return 'FR';
+      if (s.includes('🇨🇲') || s.includes('CAMERÚN') || s.includes('CAMERUN') || s.includes('CMR')) return 'CM';
+      if (s.includes('🇧🇷') || s.includes('BRASIL') || s.includes('BRAZIL') || s.includes('BRA')) return 'BR';
+      if (s.includes('🇺🇸') || s.includes('EE. UU.') || s.includes('USA') || ['MIA','LAF','CLB'].includes(s.trim())) return 'US';
+      if (s.includes('🇮🇹') || s.includes('ITALIA') || s.includes('ITALY') || s.includes('ITA')) return 'IT';
+      if (s.includes('🇳🇴') || s.includes('NORUEGA') || s.includes('NORWAY') || s.includes('NOR')) return 'NO';
+      if (s.includes('🇪🇬') || s.includes('EGIPTO') || s.includes('EGYPT') || s.includes('EGY')) return 'EG';
+      if (s.includes('🇦🇺') || s.includes('AUSTRALIA') || s.includes('AUS')) return 'AU';
+      if (s.includes('🇪🇸') || s.includes('ESPAÑA') || s.includes('ESP')) return 'ES';
+      if (s.includes('🇩🇪') || s.includes('ALEMANIA') || s.includes('GER')) return 'DE';
+      if (s.includes('🇵🇹') || s.includes('PORTUGAL') || s.includes('POR')) return 'PT';
+      if (s.includes('🇺🇾') || s.includes('URUGUAY') || s.includes('URU')) return 'UY';
+      if (s.includes('🇨🇷') || s.includes('COSTA RICA') || ['SAP','LDA'].includes(s.trim())) return 'CR';
+      if (s.includes('🇭🇳') || s.includes('HONDURAS') || s.includes('OLI')) return 'HN';
+      return null;
+    }
+
+    function buildFlagSVG(code) {
+      const svgs = {
+        'MX': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="12" height="24" fill="#006847"/><rect x="12" y="0" width="12" height="24" fill="#ffffff"/><rect x="24" y="0" width="12" height="24" fill="#ce1126"/><circle cx="18" cy="12" r="3.4" fill="#854d0e"/></svg>',
+        'JP': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="24" fill="#ffffff"/><circle cx="18" cy="12" r="6.5" fill="#bc002d"/></svg>',
+        'AR': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="8" fill="#75aadb"/><rect x="0" y="8" width="36" height="8" fill="#ffffff"/><rect x="0" y="16" width="36" height="8" fill="#75aadb"/><circle cx="18" cy="12" r="3.1" fill="#facc15" stroke="#d97706" stroke-width="0.7"/></svg>',
+        'GB-ENG': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="24" fill="#ffffff"/><rect x="15" y="0" width="6" height="24" fill="#ce1124"/><rect x="0" y="9" width="36" height="6" fill="#ce1124"/></svg>',
+        'FR': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="12" height="24" fill="#002395"/><rect x="12" y="0" width="12" height="24" fill="#ffffff"/><rect x="24" y="0" width="12" height="24" fill="#ed2939"/></svg>',
+        'CM': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="12" height="24" fill="#007a5e"/><rect x="12" y="0" width="12" height="24" fill="#ce1126"/><rect x="24" y="0" width="12" height="24" fill="#fcd116"/><polygon points="18,8.5 19.2,11.5 22.4,11.7 19.9,13.7 20.7,16.8 18,15 15.3,16.8 16.1,13.7 13.6,11.7 16.8,11.5" fill="#fcd116"/></svg>',
+        'BR': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="24" fill="#009c3b"/><polygon points="18,3 33,12 18,21 3,12" fill="#ffdf00"/><circle cx="18" cy="12" r="5.2" fill="#002776"/></svg>',
+        'US': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="24" fill="#ffffff"/><rect x="0" y="0" width="36" height="3.5" fill="#b22234"/><rect x="0" y="7" width="36" height="3.5" fill="#b22234"/><rect x="0" y="14" width="36" height="3.5" fill="#b22234"/><rect x="0" y="21" width="36" height="3" fill="#b22234"/><rect x="0" y="0" width="16" height="13" fill="#3c3b6e"/></svg>',
+        'IT': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="12" height="24" fill="#009246"/><rect x="12" y="0" width="12" height="24" fill="#ffffff"/><rect x="24" y="0" width="12" height="24" fill="#ce2b37"/></svg>',
+        'NO': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="24" fill="#ba0c2f"/><rect x="9" y="0" width="6" height="24" fill="#ffffff"/><rect x="0" y="9" width="36" height="6" fill="#ffffff"/><rect x="10.5" y="0" width="3" height="24" fill="#00205b"/><rect x="0" y="10.5" width="36" height="3" fill="#00205b"/></svg>',
+        'EG': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="8" fill="#ce1126"/><rect x="0" y="8" width="36" height="8" fill="#ffffff"/><rect x="0" y="16" width="36" height="8" fill="#000000"/><circle cx="18" cy="12" r="3" fill="#c09300"/></svg>',
+        'AU': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="24" fill="#00008b"/><rect x="0" y="0" width="18" height="12" fill="#012169"/><line x1="0" y1="0" x2="18" y2="12" stroke="#ffffff" stroke-width="2.4"/><line x1="18" y1="0" x2="0" y2="12" stroke="#ffffff" stroke-width="2.4"/><line x1="9" y1="0" x2="9" y2="12" stroke="#ffffff" stroke-width="3.6"/><line x1="0" y1="6" x2="18" y2="6" stroke="#ffffff" stroke-width="3.6"/><line x1="9" y1="0" x2="9" y2="12" stroke="#c8102e" stroke-width="2"/><line x1="0" y1="6" x2="18" y2="6" stroke="#c8102e" stroke-width="2"/></svg>',
+        'ES': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="6" fill="#aa151b"/><rect x="0" y="6" width="36" height="12" fill="#f1bf00"/><rect x="0" y="18" width="36" height="6" fill="#aa151b"/></svg>',
+        'DE': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="8" fill="#000000"/><rect x="0" y="8" width="36" height="8" fill="#dd0000"/><rect x="0" y="16" width="36" height="8" fill="#ffce00"/></svg>',
+        'PT': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="14" height="24" fill="#006600"/><rect x="14" y="0" width="22" height="24" fill="#ff0000"/><circle cx="14" cy="12" r="4.5" fill="#ffcc00" stroke="#854d0e" stroke-width="1"/></svg>',
+        'UY': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="24" fill="#ffffff"/><rect x="0" y="4.8" width="36" height="4.8" fill="#0038a8"/><rect x="0" y="14.4" width="36" height="4.8" fill="#0038a8"/><rect x="0" y="0" width="14" height="14.4" fill="#ffffff"/><circle cx="7" cy="7.2" r="3.4" fill="#fcd116"/></svg>',
+        'CR': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="24" fill="#002b7f"/><rect x="0" y="4" width="36" height="16" fill="#ffffff"/><rect x="0" y="8" width="36" height="8" fill="#ce1126"/></svg>',
+        'HN': '<svg viewBox="0 0 36 24" class="w-full h-full block rounded-[2px]"><rect x="0" y="0" width="36" height="8" fill="#0073cf"/><rect x="0" y="8" width="36" height="8" fill="#ffffff"/><rect x="0" y="16" width="36" height="8" fill="#0073cf"/><circle cx="18" cy="12" r="1.4" fill="#0073cf"/></svg>'
+      };
+      return svgs[code] || null;
+    }
+
+    function renderFlagIntoElement(el, rawValue, fallbackEmoji = '⚽') {
+      if (!el) return;
+      const code = getCountryFlagCode(rawValue);
+      const svg = code ? buildFlagSVG(code) : null;
+      if (svg) {
+        el.innerHTML = svg;
+      } else {
+        el.textContent = rawValue || fallbackEmoji;
+      }
+    }
+
     function updateCharacterAndStadiumUI() {
       const c1 = CHARACTERS[selectedCharP1];
       const c2 = CHARACTERS[selectedCharP2];
@@ -6343,6 +6634,17 @@
           ? `${c2.name} (CPU)`
           : (gameState.nick2 || `${c2.name} (J2)`);
       }
+
+      const flag1El = document.getElementById('hud-p1-flag');
+      const flag2El = document.getElementById('hud-p2-flag');
+      const rawFlag1 = (gameState.team1 && tournamentState.active)
+        ? `${gameState.team1.pais || ''} ${gameState.team1.nombre || ''} ${gameState.team1.abreviatura || ''}`
+        : `${c1.country || ''} ${c1.id || ''}`;
+      const rawFlag2 = (gameState.team2 && tournamentState.active)
+        ? `${gameState.team2.pais || ''} ${gameState.team2.nombre || ''} ${gameState.team2.abreviatura || ''}`
+        : `${c2.country || ''} ${c2.id || ''}`;
+      renderFlagIntoElement(flag1El, rawFlag1, (c1.country.split(' ')[0] || '⚽'));
+      renderFlagIntoElement(flag2El, rawFlag2, (c2.country.split(' ')[0] || '⚽'));
 
       document.getElementById('p1-skill-hud').textContent = c1.skillName;
       document.getElementById('p2-skill-hud').textContent = c2.skillName;
@@ -6668,11 +6970,11 @@
 
       if (p1Pct >= 100) {
         p1Hint.classList.remove('hidden');
-        touchSuperBtn.classList.remove('opacity-60');
+        touchSuperBtn.classList.remove('opacity-75');
         touchSuperBtn.classList.add('super-ready');
       } else {
         p1Hint.classList.add('hidden');
-        touchSuperBtn.classList.add('opacity-60');
+        touchSuperBtn.classList.add('opacity-75');
         touchSuperBtn.classList.remove('super-ready');
       }
 
@@ -6760,6 +7062,7 @@
       leftNet.update(step);
       rightNet.update(step);
 
+      ctx.clearRect(0, 0, W, H);
       ctx.save();
       if (gameState.screenShake > 0) {
         const sx = (Math.random() - 0.5) * gameState.screenShake;
@@ -7562,25 +7865,53 @@
       return !!(document.fullscreenElement || document.webkitFullscreenElement);
     }
 
+    let wantFullscreen = true;
+
     function syncFullscreenUI() {
-      const active = document.body.classList.contains('fs-mode');
+      const active = isNativeFullscreen() || document.body.classList.contains('fs-mode');
       const label = document.getElementById('fullscreen-label');
       const pauseText = document.getElementById('pause-fullscreen-text');
       if (label) label.textContent = active ? 'Salir de pantalla completa' : 'Pantalla completa';
       if (pauseText) pauseText.textContent = active ? 'Salir de pantalla completa' : 'Pantalla completa';
     }
 
+    async function requestNativeFullscreenOnly() {
+      if (isNativeFullscreen()) return true;
+      const targets = [document.documentElement, document.body];
+      for (const el of targets) {
+        if (!el) continue;
+        try {
+          if (el.requestFullscreen) {
+            try {
+              await el.requestFullscreen({ navigationUI: 'hide' });
+            } catch (_) {
+              await el.requestFullscreen();
+            }
+            if (isNativeFullscreen()) break;
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+            if (isNativeFullscreen()) break;
+          } else if (el.msRequestFullscreen) {
+            el.msRequestFullscreen();
+            if (isNativeFullscreen()) break;
+          }
+        } catch (err) { }
+      }
+      if (isNativeFullscreen() && screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => { });
+      }
+      return isNativeFullscreen();
+    }
+
     async function enterFullscreen() {
+      wantFullscreen = true;
       document.body.classList.add('fs-mode');
-      const el = document.documentElement;
-      try {
-        if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      } catch (err) { }
+      await requestNativeFullscreenOnly();
       syncFullscreenUI();
     }
 
     async function exitFullscreen() {
+      wantFullscreen = false;
       document.body.classList.remove('fs-mode');
       try {
         if (isNativeFullscreen()) {
@@ -7592,9 +7923,36 @@
     }
 
     function toggleFullscreen() {
-      if (document.body.classList.contains('fs-mode')) exitFullscreen();
-      else enterFullscreen();
+      if (isNativeFullscreen()) {
+        exitFullscreen();
+      } else if (document.body.classList.contains('fs-mode') && wantFullscreen) {
+        // Si estaba en fs-mode CSS pero el navegador móvil aún no entró en pantalla completa nativa, forzar entrada nativa
+        enterFullscreen();
+      } else if (document.body.classList.contains('fs-mode')) {
+        exitFullscreen();
+      } else {
+        enterFullscreen();
+      }
     }
+
+    // Reintentar pantalla completa nativa en cualquier toque/clic válido del usuario si está activada
+    ['click', 'touchend'].forEach(evtName => {
+      document.addEventListener(evtName, () => {
+        if (wantFullscreen && !isNativeFullscreen()) {
+          requestNativeFullscreenOnly().then(() => {
+            if (isNativeFullscreen()) {
+              document.body.classList.add('fs-mode');
+              syncFullscreenUI();
+              syncMatchControlsVisibility();
+            }
+          });
+        }
+      }, { passive: true });
+    });
+
+    window.addEventListener('resize', () => {
+      if (typeof syncMatchControlsVisibility === 'function') syncMatchControlsVisibility();
+    });
 
     function onNativeFullscreenChange() {
       if (isNativeFullscreen()) document.body.classList.add('fs-mode');
@@ -7973,7 +8331,8 @@
       syncMatchControlsVisibility();
 
       window.removeEventListener('keydown', onStartKey, true);
-      window.removeEventListener('pointerdown', onStartPointer, true);
+      startScreen.removeEventListener('click', onStartPointer);
+      startScreen.removeEventListener('touchend', onStartPointer);
     }
 
     function onStartKey(e) {
@@ -7988,13 +8347,14 @@
     }
 
     function onStartPointer(e) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
       dismissStartScreen();
     }
 
     window.addEventListener('keydown', onStartKey, true);
-    window.addEventListener('pointerdown', onStartPointer, true);
+    startScreen.addEventListener('click', onStartPointer);
+    startScreen.addEventListener('touchend', onStartPointer, { passive: false });
 
     window.onload = function () {
       syncAllKeyUI();
